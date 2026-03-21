@@ -1,0 +1,66 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: winning-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-winning}
+      POSTGRES_USER: ${POSTGRES_USER:-winning}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-winning}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - winning
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: winning-api
+    depends_on:
+      - postgres
+    command: >
+      sh -lc "bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
+    environment:
+      PORT: ${API_PORT:-3001}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-winning}:${POSTGRES_PASSWORD:-winning}@postgres:5432/${POSTGRES_DB:-winning}?schema=public
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-5173}
+    volumes:
+      - .:/app
+      - bun-modules:/app/node_modules
+      - bun-cache:/root/.bun/install/cache
+    ports:
+      - '${API_PORT:-3001}:3001'
+    networks:
+      - winning
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: winning-web
+    depends_on:
+      - api
+    command: >
+      sh -lc "bun install && bun run --cwd apps/web dev --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-3001}
+    volumes:
+      - .:/app
+      - bun-modules:/app/node_modules
+      - bun-cache:/root/.bun/install/cache
+    ports:
+      - '${WEB_PORT:-5173}:5173'
+    networks:
+      - winning
+
+volumes:
+  postgres-data:
+  bun-modules:
+  bun-cache:
+
+networks:
+  winning:
+    name: winning

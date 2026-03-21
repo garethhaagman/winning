@@ -1,0 +1,25 @@
+{
+  "name": "winning",
+  "private": true,
+  "packageManager": "bun@1.3.10",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter './apps/*' --parallel dev",
+    "build": "bun run --filter './packages/*' --filter './apps/*' build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:web": "bun run --cwd apps/web dev",
+    "dev:api": "bun run --cwd apps/api dev",
+    "build:web": "bun run --cwd apps/web build",
+    "build:api": "bun run --cwd apps/api build",
+    "db:generate": "bun run --cwd apps/api db:generate",
+    "db:migrate": "bun run --cwd apps/api db:migrate",
+    "db:push": "bun run --cwd apps/api db:push"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}
