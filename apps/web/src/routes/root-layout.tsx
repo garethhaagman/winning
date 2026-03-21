@@ -13,6 +13,16 @@ export function RootLayout() {
     return <RoleSelectionOverlay />
   }
 
+  if (!session.authenticated) {
+    return (
+      <main className="min-h-screen bg-page text-foreground">
+        <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-space-page-x">
+          <Outlet />
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="min-h-screen bg-page text-foreground">
       <Header user={session.user} />

@@ -1,8 +1,9 @@
+import { SignIn } from '@phosphor-icons/react'
 import { useLoaderData } from 'react-router-dom'
 
 import type { AuthSession } from '@winning/types'
 import { Button } from '../components/ui/button'
-import { getLoginUrl, getSignUpUrl } from '../lib/api-client'
+import { getLoginUrl } from '../lib/api-client'
 import { EngineeringDashboard } from './engineering-dashboard'
 import { homePageLoader } from './home-page-loader'
 import { SalesDashboard } from './sales-dashboard'
@@ -38,23 +39,12 @@ export function HomePageView({ session }: HomePageViewProps) {
   }
 
   return (
-    <section className="flex flex-1 items-center justify-center px-space-page-x py-space-page-y">
-      <div className="w-full max-w-md overflow-hidden rounded-dialog border border-border bg-surfaceAlt p-space-xl shadow-overlay">
-        <h1 className="text-3xl font-medium text-foreground">
-          Sign in to{' '}
-          <em className="font-display not-italic">Legendary</em>
-        </h1>
-        <p className="mt-space-sm text-sm text-secondary">
-          Sign in or create an account to get started.
-        </p>
-        <div className="mt-space-lg flex flex-col gap-space-sm">
-          <Button className="w-full" asChild>
-            <a href={getLoginUrl('/')}>Sign in</a>
-          </Button>
-          <Button className="w-full" asChild variant="secondary">
-            <a href={getSignUpUrl('/')}>Create account</a>
-          </Button>
-        </div>
+    <section className="flex flex-1 flex-col items-center justify-center">
+      <SignIn size={32} weight="regular" className="text-muted" />
+      <div className="mt-space-md">
+        <Button size="sm" asChild>
+          <a href={getLoginUrl('/')}>Sign in</a>
+        </Button>
       </div>
     </section>
   )
