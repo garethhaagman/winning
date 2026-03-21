@@ -44,6 +44,29 @@ export async function getOnboardingStatus(
   }
 }
 
+export async function changeRole(
+  workosId: string,
+  role: 'sales' | 'engineering'
+): Promise<OnboardingStatus> {
+  const user = await findUserByWorkosId(workosId)
+
+  if (!user) {
+    throw new AppError('user_not_found', 'User not found in database', 404)
+  }
+
+  const prismaRole = role.toUpperCase() as 'SALES' | 'ENGINEERING'
+  const updated = await updateUserRole(workosId, prismaRole)
+
+  logger.info({ workosId, role }, 'User changed role')
+
+  return {
+    onboardingCompleted: updated.onboardingCompleted,
+    role: updated.role
+      ? (updated.role.toLowerCase() as 'sales' | 'engineering')
+      : null,
+  }
+}
+
 export async function completeOnboarding(
   workosId: string,
   role: 'sales' | 'engineering'

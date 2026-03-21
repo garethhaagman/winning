@@ -7,6 +7,8 @@ import { OnboardingPage } from './routes/onboarding-page'
 import { onboardingPageLoader } from './routes/onboarding-page-loader'
 import { RootLayout } from './routes/root-layout'
 import { rootLayoutLoader } from './routes/root-layout-loader'
+import { SettingsPage } from './routes/settings-page'
+import { settingsPageLoader } from './routes/settings-page-loader'
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +26,11 @@ export const router = createBrowserRouter([
         path: 'onboarding',
         loader: onboardingPageLoader,
         element: <OnboardingPage />,
+      },
+      {
+        path: 'settings',
+        loader: settingsPageLoader,
+        element: <SettingsPage />,
       },
     ],
   },

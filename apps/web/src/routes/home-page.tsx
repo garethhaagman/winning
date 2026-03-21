@@ -40,10 +40,7 @@ export function HomePageView({ session }: HomePageViewProps) {
   return (
     <section className="flex flex-1 items-center justify-center px-space-page-x py-space-page-y">
       <div className="w-full max-w-md overflow-hidden rounded-dialog border border-border bg-surfaceAlt p-space-xl shadow-overlay">
-        <p className="text-xs font-medium uppercase tracking-widest text-muted">
-          : Account :
-        </p>
-        <h1 className="mt-space-xs text-3xl font-medium text-foreground">
+        <h1 className="text-3xl font-medium text-foreground">
           Sign in to{' '}
           <em className="font-display not-italic">Legendary</em>
         </h1>

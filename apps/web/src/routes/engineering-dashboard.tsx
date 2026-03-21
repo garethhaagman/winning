@@ -11,10 +11,7 @@ export function EngineeringDashboard({ user }: EngineeringDashboardProps) {
   return (
     <section className="flex flex-1 flex-col py-space-page-y">
       <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-muted">
-          : Engineering Dashboard :
-        </p>
-        <h1 className="mt-space-xs text-3xl font-medium text-foreground">
+        <h1 className="text-3xl font-medium text-foreground">
           Welcome back, {user.firstName ?? user.email}
         </h1>
         <p className="mt-space-xs text-sm text-secondary">

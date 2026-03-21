@@ -131,6 +131,46 @@ export async function completeOnboarding(
   return parsed.data
 }
 
+export async function updateRole(
+  role: UserRole
+): Promise<OnboardingStatus> {
+  const csrfResponse = await fetch(`${apiUrl}/api/auth/csrf-token`, {
+    credentials: 'include',
+  })
+  const csrfBody = await csrfResponse.json()
+
+  if (!csrfResponse.ok) {
+    throw new Error('Unable to create CSRF token')
+  }
+
+  const csrf = CsrfTokenResponseSchema.parse(csrfBody)
+
+  const response = await fetch(`${apiUrl}/api/settings/role`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrf.data.csrfToken,
+    },
+    body: JSON.stringify({ role }),
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to update role')
+  }
+
+  const parsed = OnboardingStatusResponseSchema.parse(body)
+
+  return parsed.data
+}
+
 export function getLoginUrl(returnTo = '/') {
   return `${apiUrl}/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`
 }

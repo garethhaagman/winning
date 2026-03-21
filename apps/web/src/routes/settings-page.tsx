@@ -1,0 +1,110 @@
+import { CaretDown, Check } from '@phosphor-icons/react'
+import { type ChangeEvent, useState } from 'react'
+import { useLoaderData } from 'react-router-dom'
+
+import type { UserRole } from '@winning/types'
+import { Button } from '../components/ui/button'
+import { updateRole } from '../lib/api-client'
+import { settingsPageLoader } from './settings-page-loader'
+
+export function SettingsPage() {
+  const { session } = useLoaderData() as Exclude<
+    Awaited<ReturnType<typeof settingsPageLoader>>,
+    Response
+  >
+
+  const [role, setRole] = useState<UserRole | null>(session.role)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const hasChanged = role !== session.role
+
+  function handleRoleChange(event: ChangeEvent<HTMLSelectElement>) {
+    const newRole = event.target.value as UserRole
+
+    setRole(newRole)
+    setSaved(false)
+    setError(null)
+  }
+
+  async function handleSave() {
+    if (!role || !hasChanged) return
+
+    setIsSaving(true)
+    setSaved(false)
+    setError(null)
+
+    try {
+      await updateRole(role)
+      session.role = role
+      setSaved(true)
+    } catch (err) {
+      setRole(session.role)
+      setError(err instanceof Error ? err.message : 'Failed to update role')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return (
+    <section className="flex flex-1 flex-col py-space-page-y">
+      <div>
+        <h1 className="text-3xl font-medium text-foreground">Settings</h1>
+        <p className="mt-space-xs text-sm text-secondary">
+          Manage your account preferences.
+        </p>
+      </div>
+
+      <div className="mt-space-xl max-w-md">
+        <label
+          htmlFor="role-select"
+          className="text-sm font-medium text-foreground"
+        >
+          Your Role
+        </label>
+        <p className="mt-space-2xs text-xs text-muted">
+          Changing your role will update your dashboard and integrations.
+        </p>
+        <div className="relative mt-space-sm">
+          <select
+            id="role-select"
+            value={role ?? ''}
+            onChange={handleRoleChange}
+            disabled={isSaving}
+            className="w-full appearance-none rounded-control border border-border bg-surface py-space-control-y pl-space-control-x pr-space-xl text-sm text-foreground transition focus:outline-none focus:ring-2 focus:ring-accent/40 disabled:opacity-50"
+          >
+            <option value="sales">Sales</option>
+            <option value="engineering">Engineering</option>
+          </select>
+          <CaretDown
+            size={16}
+            className="pointer-events-none absolute right-space-sm top-1/2 -translate-y-1/2 text-muted"
+          />
+        </div>
+
+        <div className="mt-space-md">
+          <Button
+            disabled={!hasChanged || isSaving}
+            onClick={handleSave}
+            variant="primary"
+            size="sm"
+          >
+            {isSaving ? 'Saving...' : 'Save changes'}
+          </Button>
+        </div>
+
+        {saved && (
+          <p className="mt-space-sm flex items-center gap-space-xs text-sm text-accent">
+            <Check size={16} weight="bold" />
+            Role updated
+          </p>
+        )}
+
+        {error && (
+          <p className="mt-space-sm text-sm text-danger">{error}</p>
+        )}
+      </div>
+    </section>
+  )
+}
