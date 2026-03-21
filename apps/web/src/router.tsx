@@ -6,11 +6,13 @@ import { homePageLoader } from './routes/home-page-loader'
 import { OnboardingPage } from './routes/onboarding-page'
 import { onboardingPageLoader } from './routes/onboarding-page-loader'
 import { RootLayout } from './routes/root-layout'
+import { rootLayoutLoader } from './routes/root-layout-loader'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
+    loader: rootLayoutLoader,
     errorElement: <ErrorPage />,
     children: [
       {
