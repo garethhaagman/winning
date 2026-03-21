@@ -12,7 +12,32 @@ import { apiRoutes } from './routes'
 export function createApp() {
   const app = express()
 
-  app.use(pinoHttp({ logger }))
+  app.use(
+    pinoHttp({
+      logger,
+      serializers: {
+        req(request) {
+          return {
+            id: request.id,
+            method: request.method,
+            url: request.url,
+            remoteAddress: request.remoteAddress,
+          }
+        },
+        res(response) {
+          return {
+            statusCode: response.statusCode,
+          }
+        },
+      },
+      customSuccessMessage(request, response) {
+        return `${request.method} ${request.url} -> ${response.statusCode}`
+      },
+      customErrorMessage(request, response) {
+        return `${request.method} ${request.url} -> ${response.statusCode}`
+      },
+    })
+  )
   app.use(
     cors({
       origin: env.corsOrigin,
