@@ -11,6 +11,24 @@ services:
     ipAllowList: []
 
   - type: web
+    name: legendary-minio
+    runtime: image
+    plan: starter
+    image:
+      url: docker.io/minio/minio:latest
+    dockerCommand: server /data --console-address ":9001"
+    healthCheckPath: /minio/health/live
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: MINIO_ROOT_USER
+        sync: false
+      - key: MINIO_ROOT_PASSWORD
+        sync: false
+
+  - type: web
     name: legendary-api
     runtime: node
     plan: starter
@@ -46,6 +64,30 @@ services:
           type: keyvalue
           name: legendary-redis
           property: connectionString
+      - key: MINIO_ENDPOINT
+        fromService:
+          type: web
+          name: legendary-minio
+          property: host
+      - key: MINIO_PORT
+        fromService:
+          type: web
+          name: legendary-minio
+          property: port
+      - key: MINIO_ACCESS_KEY
+        fromService:
+          type: web
+          name: legendary-minio
+          envVarKey: MINIO_ROOT_USER
+      - key: MINIO_SECRET_KEY
+        fromService:
+          type: web
+          name: legendary-minio
+          envVarKey: MINIO_ROOT_PASSWORD
+      - key: MINIO_BUCKET
+        value: legendary
+      - key: MINIO_USE_SSL
+        value: false
       - key: WORKOS_API_KEY
         sync: false
       - key: WORKOS_CLIENT_ID
