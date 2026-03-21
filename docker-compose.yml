@@ -51,8 +51,6 @@ services:
       - postgres
       - redis
       - minio
-    env_file:
-      - apps/api/.env
     command: >
       sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
     environment:
@@ -83,8 +81,6 @@ services:
     container_name: winning-web
     depends_on:
       - api
-    env_file:
-      - apps/web/.env
     command: >
       sh -lc "HUSKY=0 bun install && bun run --cwd apps/web dev --host 0.0.0.0 --port 5173"
     environment:

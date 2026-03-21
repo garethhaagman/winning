@@ -20,7 +20,7 @@ const EnvSchema = z.object({
   REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
   WORKOS_API_KEY: z.string().optional(),
   WORKOS_CLIENT_ID: z.string().optional(),
-  WORKOS_COOKIE_PASSWORD: z.string().optional(),
+  WORKOS_COOKIE_PASSWORD: z.string().min(32).optional(),
   WORKOS_REDIRECT_URI: z
     .string()
     .url()

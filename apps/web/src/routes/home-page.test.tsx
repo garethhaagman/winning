@@ -5,7 +5,7 @@ import { HomePageView } from './home-page'
 
 describe('HomePage', () => {
   it('renders the signed out auth prompt', () => {
-    const { getByText } = render(
+    const { getByRole, getByText } = render(
       <HomePageView
         session={{
           authenticated: false,
@@ -14,7 +14,7 @@ describe('HomePage', () => {
       />
     )
 
-    expect(getByText(/Sign in with WorkOS/i)).toBeInTheDocument()
-    expect(getByText(/No active session/i)).toBeInTheDocument()
+    expect(getByRole('heading', { name: /Sign in/i })).toBeInTheDocument()
+    expect(getByText(/Sign in or create an account/i)).toBeInTheDocument()
   })
 })

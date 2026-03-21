@@ -2,6 +2,7 @@ import type { Request, Response } from 'express'
 
 import { env } from '../lib/env'
 import { successResponse } from '../lib/http'
+import { logger } from '../lib/logger'
 import { generateCsrfToken } from '../lib/workos'
 import {
   authenticateWithCode,
@@ -70,7 +71,8 @@ export async function callbackController(request: Request, response: Response) {
       getAuthSessionCookieOptions()
     )
     response.redirect(`${env.appUrl}${authentication.returnTo}`)
-  } catch {
+  } catch (error) {
+    logger.error({ err: error }, 'WorkOS callback failed')
     response.redirect(env.appUrl)
   }
 }

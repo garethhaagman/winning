@@ -1,4 +1,3 @@
-import { UserCircle } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useLoaderData } from 'react-router-dom'
 
@@ -26,50 +25,44 @@ export function HomePageView({ session }: HomePageViewProps) {
     }
   }
 
+  const user = session.authenticated ? session.user : null
+
   return (
     <section className="flex flex-1 items-center justify-center py-space-page-y">
-      <div className="w-full max-w-xl">
+      <div className="w-full max-w-md">
         <Panel
-          eyebrow="Authentication"
+          eyebrow=": Account :"
           title={
-            session.authenticated && session.user
-              ? `Welcome ${session.user.firstName ?? session.user.email}`
-              : 'Sign in with WorkOS'
+            user
+              ? `Welcome back, ${user.firstName ?? user.email}`
+              : 'Sign in'
           }
         >
           <div className="flex flex-col gap-space-md">
-            <div className="flex items-center gap-space-sm text-foreground">
-              <UserCircle className="text-accent" size={24} weight="duotone" />
-              <div>
-                <p className="font-medium">
-                  {session.authenticated && session.user
-                    ? session.user.email
-                    : 'No active session'}
-                </p>
+            {user ? (
+              <>
                 <p className="text-sm text-secondary">
-                  {session.authenticated
-                    ? 'Your session is managed by WorkOS AuthKit with a sealed cookie on the API.'
-                    : 'Use the hosted WorkOS flow to sign in or create an account.'}
+                  Signed in as {user.email}
                 </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-space-sm">
-              {session.authenticated ? (
                 <Button disabled={isSigningOut} onClick={handleSignOut} variant="primary">
                   {isSigningOut ? 'Signing out...' : 'Sign out'}
                 </Button>
-              ) : (
-                <>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-secondary">
+                  Sign in or create an account to get started.
+                </p>
+                <div className="flex flex-wrap gap-space-sm">
                   <Button asChild>
                     <a href={getLoginUrl('/')}>Sign in</a>
                   </Button>
                   <Button asChild variant="secondary">
                     <a href={getSignUpUrl('/')}>Sign up</a>
                   </Button>
-                </>
-              )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         </Panel>
       </div>

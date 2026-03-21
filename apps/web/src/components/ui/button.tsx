@@ -5,14 +5,14 @@ import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-control px-space-control-x py-space-control-y text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center rounded-control px-space-control-x py-space-control-y text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
         primary:
-          'bg-accent text-accent-foreground shadow-surface hover:bg-accent/90',
+          'bg-accent text-accentForeground hover:bg-accent/85',
         secondary:
-          'border border-border bg-surface text-foreground hover:border-surfaceAlt',
+          'border border-border bg-transparent text-foreground hover:border-secondary/40',
         ghost:
           'bg-transparent text-secondary hover:bg-surface hover:text-foreground',
       },

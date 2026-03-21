@@ -31,6 +31,7 @@ export async function fetchApiHealth(): Promise<ApiHealth> {
 
 export async function fetchAuthSession(): Promise<AuthSession> {
   const response = await fetch(`${apiUrl}/api/auth/session`, {
+    cache: 'no-store',
     credentials: 'include',
   })
   const body = await response.json()

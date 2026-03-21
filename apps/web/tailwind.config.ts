@@ -4,6 +4,9 @@ const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        display: ["'Playfair Display'", 'Georgia', 'serif'],
+      },
       colors: {
         page: 'rgb(var(--color-page) / <alpha-value>)',
         foreground: 'rgb(var(--color-foreground) / <alpha-value>)',
@@ -34,6 +37,7 @@ const config: Config = {
         'space-card': 'var(--space-card)',
         'space-control-x': 'var(--space-control-x)',
         'space-control-y': 'var(--space-control-y)',
+        'space-header': 'var(--space-header)',
       },
       borderRadius: {
         control: 'var(--radius-control)',
