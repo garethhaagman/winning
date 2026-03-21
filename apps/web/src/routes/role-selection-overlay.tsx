@@ -154,10 +154,7 @@ export function RoleSelectionOverlay() {
           <Stepper steps={stepperSteps} currentStep={currentStep} />
         </div>
 
-        <p className="text-xs font-medium uppercase tracking-widest text-muted">
-          Step {currentStep + 1} of {integrations.length}
-        </p>
-        <h2 className="mt-space-xs text-2xl font-medium text-foreground">
+        <h2 className="text-2xl font-medium text-foreground">
           Connect to {integration.name}
         </h2>
         <p className="mt-space-sm text-sm text-secondary">
@@ -189,7 +186,9 @@ export function RoleSelectionOverlay() {
             {isSubmitting
               ? 'Finishing...'
               : isLastStep
-                ? 'Complete setup'
+                ? selectedRole === 'engineering'
+                  ? 'Start building'
+                  : 'Start closing'
                 : 'Continue'}
           </Button>
         </div>
