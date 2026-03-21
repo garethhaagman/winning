@@ -5,6 +5,7 @@ import pinoHttp from 'pino-http'
 
 import { env } from './lib/env'
 import { logger } from './lib/logger'
+import { createDocsRouter } from './lib/openapi'
 import { errorHandler } from './middleware/error-handler'
 import { notFoundHandler } from './middleware/not-found'
 import { apiRoutes } from './routes'
@@ -47,6 +48,10 @@ export function createApp() {
   app.use(cookieParser())
   app.use(express.json())
   app.use(express.urlencoded({ extended: false }))
+
+  if (env.nodeEnv === 'development') {
+    app.use('/docs', createDocsRouter())
+  }
 
   app.use('/api', apiRoutes)
   app.use(notFoundHandler)
