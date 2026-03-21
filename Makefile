@@ -1,6 +1,6 @@
 SHELL := /bin/zsh
 
-.PHONY: install dev build test lint format up down restart tui db-generate db-migrate db-push
+.PHONY: install dev build test lint format up rebuild down restart tui db-generate db-migrate db-push
 
 install:
 	bun install
@@ -21,6 +21,9 @@ format:
 	bun run format
 
 up:
+	docker compose up -d
+
+rebuild:
 	docker compose up --build -d
 
 down:

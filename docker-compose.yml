@@ -26,6 +26,22 @@ services:
     networks:
       - winning
 
+  minio:
+    image: minio/minio:latest
+    container_name: winning-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: winning
+      MINIO_ROOT_PASSWORD: winningsecret
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio-data:/data
+    networks:
+      - winning
+
   api:
     build:
       context: .
@@ -34,14 +50,21 @@ services:
     depends_on:
       - postgres
       - redis
+      - minio
     env_file:
       - apps/api/.env
     command: >
-      sh -lc "bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
+      sh -lc "bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
     environment:
       PORT: 3001
       DATABASE_URL: postgresql://winning:winning@postgres:5432/winning?schema=public
       REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: localhost
+      MINIO_PORT: 9000
+      MINIO_ACCESS_KEY: winning
+      MINIO_SECRET_KEY: winningsecret
+      MINIO_BUCKET: winning
+      MINIO_USE_SSL: false
       CORS_ORIGIN: http://localhost:5173
     volumes:
       - .:/app
@@ -61,8 +84,7 @@ services:
       - api
     env_file:
       - apps/web/.env
-    command: >
-      sh -lc "bun install && bun run --cwd apps/web dev --host 0.0.0.0 --port 5173"
+    command: bun run --cwd apps/web dev --host 0.0.0.0 --port 5173
     environment:
       VITE_API_URL: http://localhost:3001
     volumes:
@@ -77,6 +99,7 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  minio-data:
   bun-modules:
   bun-cache:
 

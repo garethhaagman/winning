@@ -3,7 +3,7 @@
 Bun workspace monorepo with:
 
 - `apps/web`: Vite + React + Tailwind + React Router
-- `apps/api`: Express + Prisma + Redis + Pino
+- `apps/api`: Express + Prisma + Redis + MinIO + Pino
 - `packages/types`: shared Zod schemas and inferred types
 
 ## Conventions
