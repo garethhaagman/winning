@@ -3,7 +3,9 @@ import { useLoaderData } from 'react-router-dom'
 import type { AuthSession } from '@winning/types'
 import { Button } from '../components/ui/button'
 import { getLoginUrl, getSignUpUrl } from '../lib/api-client'
+import { EngineeringDashboard } from './engineering-dashboard'
 import { homePageLoader } from './home-page-loader'
+import { SalesDashboard } from './sales-dashboard'
 
 type HomePageViewProps = {
   session: AuthSession
@@ -13,6 +15,14 @@ export function HomePageView({ session }: HomePageViewProps) {
   const user = session.authenticated ? session.user : null
 
   if (user) {
+    if (session.role === 'sales') {
+      return <SalesDashboard user={user} />
+    }
+
+    if (session.role === 'engineering') {
+      return <EngineeringDashboard user={user} />
+    }
+
     return (
       <section className="flex flex-1 flex-col py-space-page-y">
         <div>
