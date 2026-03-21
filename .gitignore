@@ -9,3 +9,4 @@ coverage
 apps/api/prisma/dev.db
 apps/api/prisma/dev.db-journal
 apps/api/generated
+apps/web/storybook-static

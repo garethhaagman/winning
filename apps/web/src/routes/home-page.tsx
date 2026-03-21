@@ -2,6 +2,7 @@ import type { LoaderFunctionArgs } from 'react-router-dom'
 import { useLoaderData } from 'react-router-dom'
 
 import type { ApiHealth } from '@winning/types'
+import { Panel } from '../components/ui/panel'
 import { fetchApiHealth } from '../lib/api-client'
 
 export async function homePageLoader(_args: LoaderFunctionArgs) {
@@ -37,38 +38,26 @@ export function HomePageView({ health, error }: HomePageViewProps) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <article className="rounded-3xl border border-border bg-surface/70 p-6">
-          <p className="text-sm text-muted">Frontend</p>
-          <h3 className="mt-2 text-2xl font-medium text-foreground">
-            React Router
-          </h3>
-          <p className="mt-3 text-secondary">
+        <Panel eyebrow="Frontend" title="React Router">
+          <p>
             Route loaders own data fetching and parse API responses with shared
             schemas.
           </p>
-        </article>
+        </Panel>
 
-        <article className="rounded-3xl border border-border bg-surface/70 p-6">
-          <p className="text-sm text-muted">Backend</p>
-          <h3 className="mt-2 text-2xl font-medium text-foreground">
-            Service Boundaries
-          </h3>
-          <p className="mt-3 text-secondary">
+        <Panel eyebrow="Backend" title="Service Boundaries">
+          <p>
             Controllers stay thin while services and repositories own behavior
             and infrastructure access.
           </p>
-        </article>
+        </Panel>
 
-        <article className="rounded-3xl border border-border bg-surface/70 p-6">
-          <p className="text-sm text-muted">Contracts</p>
-          <h3 className="mt-2 text-2xl font-medium text-foreground">
-            Shared Zod
-          </h3>
-          <p className="mt-3 text-secondary">
+        <Panel eyebrow="Contracts" title="Shared Zod">
+          <p>
             Common runtime schemas define envelopes and health responses across
             both apps.
           </p>
-        </article>
+        </Panel>
       </div>
 
       <section className="rounded-3xl border border-success/30 bg-success/10 p-6">
