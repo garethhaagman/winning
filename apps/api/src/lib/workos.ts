@@ -8,7 +8,7 @@ export const authSessionCookieName = 'wos-session'
 export const authCookieOptions = {
   path: '/',
   httpOnly: true,
-  sameSite: 'lax' as const,
+  sameSite: env.nodeEnv === 'production' ? ('none' as const) : ('lax' as const),
   secure: env.nodeEnv === 'production',
 }
 
@@ -38,7 +38,7 @@ export const {
     request.cookies[authSessionCookieName] ?? 'anonymous-session',
   cookieName: 'winning-csrf-token',
   cookieOptions: {
-    sameSite: 'lax',
+    sameSite: env.nodeEnv === 'production' ? ('none' as const) : ('lax' as const),
     path: '/',
     secure: env.nodeEnv === 'production',
   },
