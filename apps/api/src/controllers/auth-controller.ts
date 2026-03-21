@@ -12,6 +12,7 @@ import {
   getLogoutUrl,
   getSessionCookieName,
 } from '../services/auth-service'
+import { syncUserOnLogin } from '../services/user-service'
 
 export async function getAuthSessionController(
   request: Request,
@@ -64,6 +65,8 @@ export async function callbackController(request: Request, response: Response) {
 
   try {
     const authentication = await authenticateWithCode(request, code)
+
+    await syncUserOnLogin(authentication.user)
 
     response.cookie(
       getSessionCookieName(),

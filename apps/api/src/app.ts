@@ -20,7 +20,7 @@ export function createApp() {
           return {
             id: request.id,
             method: request.method,
-            url: request.url,
+            url: request.originalUrl ?? request.url,
             remoteAddress: request.remoteAddress,
           }
         },
@@ -31,10 +31,10 @@ export function createApp() {
         },
       },
       customSuccessMessage(request, response) {
-        return `${request.method} ${request.url} -> ${response.statusCode}`
+        return `${request.method} ${request.originalUrl ?? request.url} -> ${response.statusCode}`
       },
       customErrorMessage(request, response) {
-        return `${request.method} ${request.url} -> ${response.statusCode}`
+        return `${request.method} ${request.originalUrl ?? request.url} -> ${response.statusCode}`
       },
     })
   )

@@ -110,7 +110,10 @@ export function HomePageView({ session }: HomePageViewProps) {
 }
 
 export function HomePage() {
-  const { session } = useLoaderData() as Awaited<ReturnType<typeof homePageLoader>>
+  const { session } = useLoaderData() as Exclude<
+    Awaited<ReturnType<typeof homePageLoader>>,
+    Response
+  >
 
   return <HomePageView session={session} />
 }

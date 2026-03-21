@@ -33,9 +33,22 @@ export const AuthUserSchema = z.object({
   profilePictureUrl: z.string().url().nullable(),
 })
 
+export const UserRoleSchema = z.enum(['sales', 'engineering'])
+
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
+  onboardingCompleted: z.boolean(),
+  role: UserRoleSchema.nullable(),
+})
+
+export const OnboardingStatusSchema = z.object({
+  onboardingCompleted: z.boolean(),
+  role: UserRoleSchema.nullable(),
+})
+
+export const CompleteOnboardingRequestSchema = z.object({
+  role: UserRoleSchema,
 })
 
 export const CsrfTokenSchema = z.object({
@@ -58,6 +71,8 @@ export const AuthSessionResponseSchema =
   ApiSuccessEnvelopeSchema(AuthSessionSchema)
 export const CsrfTokenResponseSchema = ApiSuccessEnvelopeSchema(CsrfTokenSchema)
 export const LogoutResponseSchema = ApiSuccessEnvelopeSchema(LogoutSchema)
+export const OnboardingStatusResponseSchema =
+  ApiSuccessEnvelopeSchema(OnboardingStatusSchema)
 
 export type ApiError = z.infer<typeof ApiErrorSchema>
 export type ApiSuccessEnvelope<T> = {
@@ -76,3 +91,11 @@ export type ApiHealthResponse = z.infer<typeof ApiHealthResponseSchema>
 export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>
 export type CsrfTokenResponse = z.infer<typeof CsrfTokenResponseSchema>
 export type LogoutResponse = z.infer<typeof LogoutResponseSchema>
+export type UserRole = z.infer<typeof UserRoleSchema>
+export type OnboardingStatus = z.infer<typeof OnboardingStatusSchema>
+export type CompleteOnboardingRequest = z.infer<
+  typeof CompleteOnboardingRequestSchema
+>
+export type OnboardingStatusResponse = z.infer<
+  typeof OnboardingStatusResponseSchema
+>

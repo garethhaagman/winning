@@ -4,8 +4,11 @@ import {
   AuthSessionResponseSchema,
   CsrfTokenResponseSchema,
   LogoutResponseSchema,
+  OnboardingStatusResponseSchema,
   type AuthSession,
   type ApiHealth,
+  type OnboardingStatus,
+  type UserRole,
 } from '@winning/types'
 
 const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
@@ -86,6 +89,46 @@ export async function logout(): Promise<string> {
   const parsed = LogoutResponseSchema.parse(body)
 
   return parsed.data.logoutUrl
+}
+
+export async function completeOnboarding(
+  role: UserRole
+): Promise<OnboardingStatus> {
+  const csrfResponse = await fetch(`${apiUrl}/api/auth/csrf-token`, {
+    credentials: 'include',
+  })
+  const csrfBody = await csrfResponse.json()
+
+  if (!csrfResponse.ok) {
+    throw new Error('Unable to create CSRF token')
+  }
+
+  const csrf = CsrfTokenResponseSchema.parse(csrfBody)
+
+  const response = await fetch(`${apiUrl}/api/onboarding/complete`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrf.data.csrfToken,
+    },
+    body: JSON.stringify({ role }),
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to complete onboarding')
+  }
+
+  const parsed = OnboardingStatusResponseSchema.parse(body)
+
+  return parsed.data
 }
 
 export function getLoginUrl(returnTo = '/') {

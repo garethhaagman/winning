@@ -1,7 +1,7 @@
 import { config } from 'dotenv'
 import { z } from 'zod'
 
-config()
+config({ quiet: true })
 
 const EnvSchema = z.object({
   NODE_ENV: z

@@ -8,6 +8,7 @@ import {
   isWorkOsConfigured,
 } from '../lib/workos'
 import { env } from '../lib/env'
+import { getOnboardingStatus } from './user-service'
 
 function assertWorkOsConfigured() {
   if (!isWorkOsConfigured()) {
@@ -108,24 +109,26 @@ export async function authenticateWithCode(request: Request, code: string) {
   return {
     sealedSession: authentication.sealedSession,
     returnTo,
+    user: mapAuthUser(authentication.user),
   }
 }
 
 export async function getAuthSession(request: Request): Promise<AuthSession> {
+  const unauthenticated: AuthSession = {
+    authenticated: false,
+    user: null,
+    onboardingCompleted: false,
+    role: null,
+  }
+
   if (!isWorkOsConfigured()) {
-    return {
-      authenticated: false,
-      user: null,
-    }
+    return unauthenticated
   }
 
   const sessionData = request.cookies[authSessionCookieName]
 
   if (!sessionData) {
-    return {
-      authenticated: false,
-      user: null,
-    }
+    return unauthenticated
   }
 
   try {
@@ -137,21 +140,20 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
     const result = await session.authenticate()
 
     if (!result.authenticated) {
-      return {
-        authenticated: false,
-        user: null,
-      }
+      return unauthenticated
     }
+
+    const user = mapAuthUser(result.user)
+    const onboarding = await getOnboardingStatus(user.id)
 
     return {
       authenticated: true,
-      user: mapAuthUser(result.user),
+      user,
+      onboardingCompleted: onboarding.onboardingCompleted,
+      role: onboarding.role,
     }
   } catch {
-    return {
-      authenticated: false,
-      user: null,
-    }
+    return unauthenticated
   }
 }
 
