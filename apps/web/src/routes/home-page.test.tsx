@@ -4,9 +4,17 @@ import { describe, expect, it } from 'vitest'
 import { HomePageView } from './home-page'
 
 describe('HomePage', () => {
-  it('renders an empty page shell', () => {
-    const { container } = render(<HomePageView />)
+  it('renders the signed out auth prompt', () => {
+    const { getByText } = render(
+      <HomePageView
+        session={{
+          authenticated: false,
+          user: null,
+        }}
+      />
+    )
 
-    expect(container.firstChild).toBeEmptyDOMElement()
+    expect(getByText(/Sign in with WorkOS/i)).toBeInTheDocument()
+    expect(getByText(/No active session/i)).toBeInTheDocument()
   })
 })

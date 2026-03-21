@@ -25,6 +25,27 @@ export const DependencyStatusSchema = z.object({
   message: z.string(),
 })
 
+export const AuthUserSchema = z.object({
+  id: z.string(),
+  email: z.string().email(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  profilePictureUrl: z.string().url().nullable(),
+})
+
+export const AuthSessionSchema = z.object({
+  authenticated: z.boolean(),
+  user: AuthUserSchema.nullable(),
+})
+
+export const CsrfTokenSchema = z.object({
+  csrfToken: z.string(),
+})
+
+export const LogoutSchema = z.object({
+  logoutUrl: z.string().url(),
+})
+
 export const ApiHealthSchema = z.object({
   service: z.literal('api'),
   timestamp: z.string(),
@@ -33,6 +54,10 @@ export const ApiHealthSchema = z.object({
 })
 
 export const ApiHealthResponseSchema = ApiSuccessEnvelopeSchema(ApiHealthSchema)
+export const AuthSessionResponseSchema =
+  ApiSuccessEnvelopeSchema(AuthSessionSchema)
+export const CsrfTokenResponseSchema = ApiSuccessEnvelopeSchema(CsrfTokenSchema)
+export const LogoutResponseSchema = ApiSuccessEnvelopeSchema(LogoutSchema)
 
 export type ApiError = z.infer<typeof ApiErrorSchema>
 export type ApiSuccessEnvelope<T> = {
@@ -42,5 +67,12 @@ export type ApiSuccessEnvelope<T> = {
 export type ApiErrorEnvelope = z.infer<typeof ApiErrorEnvelopeSchema>
 export type ApiEnvelope<T> = ApiSuccessEnvelope<T> | ApiErrorEnvelope
 export type DependencyStatus = z.infer<typeof DependencyStatusSchema>
+export type AuthUser = z.infer<typeof AuthUserSchema>
+export type AuthSession = z.infer<typeof AuthSessionSchema>
+export type CsrfToken = z.infer<typeof CsrfTokenSchema>
+export type Logout = z.infer<typeof LogoutSchema>
 export type ApiHealth = z.infer<typeof ApiHealthSchema>
 export type ApiHealthResponse = z.infer<typeof ApiHealthResponseSchema>
+export type AuthSessionResponse = z.infer<typeof AuthSessionResponseSchema>
+export type CsrfTokenResponse = z.infer<typeof CsrfTokenResponseSchema>
+export type LogoutResponse = z.infer<typeof LogoutResponseSchema>

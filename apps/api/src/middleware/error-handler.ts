@@ -10,6 +10,20 @@ export function errorHandler(
   response: Response,
   _next: NextFunction
 ) {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'statusCode' in error &&
+    'message' in error &&
+    typeof error.statusCode === 'number' &&
+    typeof error.message === 'string'
+  ) {
+    response
+      .status(error.statusCode)
+      .json(errorResponse('request_error', error.message))
+    return
+  }
+
   if (error instanceof ZodError) {
     response
       .status(400)

@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
 import pinoHttp from 'pino-http'
@@ -15,9 +16,12 @@ export function createApp() {
   app.use(
     cors({
       origin: env.corsOrigin,
+      credentials: true,
     })
   )
+  app.use(cookieParser())
   app.use(express.json())
+  app.use(express.urlencoded({ extended: false }))
 
   app.use('/api', apiRoutes)
   app.use(notFoundHandler)

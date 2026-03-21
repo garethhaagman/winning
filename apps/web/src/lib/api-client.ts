@@ -1,6 +1,10 @@
 import {
   ApiErrorEnvelopeSchema,
   ApiHealthResponseSchema,
+  AuthSessionResponseSchema,
+  CsrfTokenResponseSchema,
+  LogoutResponseSchema,
+  type AuthSession,
   type ApiHealth,
 } from '@winning/types'
 
@@ -23,4 +27,70 @@ export async function fetchApiHealth(): Promise<ApiHealth> {
   const parsed = ApiHealthResponseSchema.parse(body)
 
   return parsed.data
+}
+
+export async function fetchAuthSession(): Promise<AuthSession> {
+  const response = await fetch(`${apiUrl}/api/auth/session`, {
+    credentials: 'include',
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to load auth session')
+  }
+
+  const parsed = AuthSessionResponseSchema.parse(body)
+
+  return parsed.data
+}
+
+export async function logout(): Promise<string> {
+  const csrfResponse = await fetch(`${apiUrl}/api/auth/csrf-token`, {
+    credentials: 'include',
+  })
+  const csrfBody = await csrfResponse.json()
+
+  if (!csrfResponse.ok) {
+    throw new Error('Unable to create CSRF token')
+  }
+
+  const csrf = CsrfTokenResponseSchema.parse(csrfBody)
+
+  const response = await fetch(`${apiUrl}/api/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrf.data.csrfToken,
+    },
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to sign out')
+  }
+
+  const parsed = LogoutResponseSchema.parse(body)
+
+  return parsed.data.logoutUrl
+}
+
+export function getLoginUrl(returnTo = '/') {
+  return `${apiUrl}/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`
+}
+
+export function getSignUpUrl(returnTo = '/') {
+  return `${apiUrl}/api/auth/signup?returnTo=${encodeURIComponent(returnTo)}`
 }

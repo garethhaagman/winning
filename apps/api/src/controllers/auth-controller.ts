@@ -1,0 +1,87 @@
+import type { Request, Response } from 'express'
+
+import { env } from '../lib/env'
+import { successResponse } from '../lib/http'
+import { generateCsrfToken } from '../lib/workos'
+import {
+  authenticateWithCode,
+  getAuthorizationUrl,
+  getAuthSession,
+  getAuthSessionCookieOptions,
+  getLogoutUrl,
+  getSessionCookieName,
+} from '../services/auth-service'
+
+export async function getAuthSessionController(
+  request: Request,
+  response: Response
+) {
+  const session = await getAuthSession(request)
+
+  response.json(successResponse(session))
+}
+
+export function getCsrfTokenController(request: Request, response: Response) {
+  const csrfToken = generateCsrfToken(request, response)
+
+  response.json(
+    successResponse({
+      csrfToken,
+    })
+  )
+}
+
+export function loginController(request: Request, response: Response) {
+  const returnTo =
+    typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
+  const authorizationUrl = getAuthorizationUrl({
+    returnTo,
+    screenHint: 'sign-in',
+  })
+
+  response.redirect(authorizationUrl)
+}
+
+export function signUpController(request: Request, response: Response) {
+  const returnTo =
+    typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
+  const authorizationUrl = getAuthorizationUrl({
+    returnTo,
+    screenHint: 'sign-up',
+  })
+
+  response.redirect(authorizationUrl)
+}
+
+export async function callbackController(request: Request, response: Response) {
+  const code = typeof request.query.code === 'string' ? request.query.code : ''
+
+  if (!code) {
+    response.redirect(env.appUrl)
+    return
+  }
+
+  try {
+    const authentication = await authenticateWithCode(request, code)
+
+    response.cookie(
+      getSessionCookieName(),
+      authentication.sealedSession,
+      getAuthSessionCookieOptions()
+    )
+    response.redirect(`${env.appUrl}${authentication.returnTo}`)
+  } catch {
+    response.redirect(env.appUrl)
+  }
+}
+
+export async function logoutController(request: Request, response: Response) {
+  const logoutUrl = await getLogoutUrl(request)
+
+  response.clearCookie(getSessionCookieName(), getAuthSessionCookieOptions())
+  response.json(
+    successResponse({
+      logoutUrl,
+    })
+  )
+}

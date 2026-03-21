@@ -1,7 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
 
 import { ErrorPage } from './routes/error-page'
-import { HomePage, homePageLoader } from './routes/home-page'
+import { HomePage } from './routes/home-page'
+import { homePageLoader } from './routes/home-page-loader'
 import { RootLayout } from './routes/root-layout'
 
 export const router = createBrowserRouter([

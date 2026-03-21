@@ -8,6 +8,8 @@ const EnvSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().default(3001),
+  APP_URL: z.string().url().default('http://localhost:5173'),
+  API_URL: z.string().url().default('http://localhost:3001'),
   CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z
     .string()
@@ -16,6 +18,18 @@ const EnvSchema = z.object({
       'postgresql://winning:winning@localhost:5432/winning?schema=public'
     ),
   REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+  WORKOS_API_KEY: z.string().optional(),
+  WORKOS_CLIENT_ID: z.string().optional(),
+  WORKOS_COOKIE_PASSWORD: z.string().optional(),
+  WORKOS_REDIRECT_URI: z
+    .string()
+    .url()
+    .default('http://localhost:3001/api/auth/callback'),
+  WORKOS_LOGOUT_REDIRECT_URI: z
+    .string()
+    .url()
+    .default('http://localhost:5173'),
+  CSRF_SECRET: z.string().min(16).default('winning-local-csrf-secret-1234'),
 })
 
 const parsed = EnvSchema.parse(process.env)
@@ -23,7 +37,15 @@ const parsed = EnvSchema.parse(process.env)
 export const env = {
   nodeEnv: parsed.NODE_ENV,
   port: parsed.PORT,
+  appUrl: parsed.APP_URL,
+  apiUrl: parsed.API_URL,
   corsOrigin: parsed.CORS_ORIGIN,
   databaseUrl: parsed.DATABASE_URL,
   redisUrl: parsed.REDIS_URL,
+  workosApiKey: parsed.WORKOS_API_KEY,
+  workosClientId: parsed.WORKOS_CLIENT_ID,
+  workosCookiePassword: parsed.WORKOS_COOKIE_PASSWORD,
+  workosRedirectUri: parsed.WORKOS_REDIRECT_URI,
+  workosLogoutRedirectUri: parsed.WORKOS_LOGOUT_REDIRECT_URI,
+  csrfSecret: parsed.CSRF_SECRET,
 }
