@@ -2,9 +2,18 @@
 
 Bun workspace monorepo with:
 
-- `apps/web`: Vite + React + Tailwind
-- `apps/api`: Express + Prisma
-- `packages/shared-types`: shared types between frontend and backend
+- `apps/web`: Vite + React + Tailwind + React Router
+- `apps/api`: Express + Prisma + Redis + Pino
+- `packages/shared-types`: shared Zod schemas and inferred types
+
+## Conventions
+
+- Frontend routing and data ownership live in `react-router-dom` routes/loaders.
+- Backend flow is `route -> controller -> service -> repository`.
+- API responses use a standard JSON envelope.
+- Shared contracts live in `@winning/shared-types`.
+
+See [docs/architecture.md](/Users/garethhaagman/Documents/winning/docs/architecture.md) for the baseline structure.
 
 ## Commands
 
@@ -12,7 +21,18 @@ Bun workspace monorepo with:
 bun install
 bun run dev
 bun run build
+bun run test
 bun run format
+```
+
+Or use `make`:
+
+```bash
+make dev
+make test
+make up
+make down
+make tui
 ```
 
 ## Docker

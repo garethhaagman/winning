@@ -1,12 +1,17 @@
 import cors from 'cors'
 import express from 'express'
+import pinoHttp from 'pino-http'
 
 import { env } from './lib/env'
-import { healthRoutes } from './routes/health-routes'
+import { logger } from './lib/logger'
+import { errorHandler } from './middleware/error-handler'
+import { notFoundHandler } from './middleware/not-found'
+import { apiRoutes } from './routes'
 
 export function createApp() {
   const app = express()
 
+  app.use(pinoHttp({ logger }))
   app.use(
     cors({
       origin: env.corsOrigin,
@@ -14,14 +19,9 @@ export function createApp() {
   )
   app.use(express.json())
 
-  app.get('/', (_request, response) => {
-    response.json({
-      name: 'winning-api',
-      status: 'running',
-    })
-  })
-
-  app.use('/api', healthRoutes)
+  app.use('/api', apiRoutes)
+  app.use(notFoundHandler)
+  app.use(errorHandler)
 
   return app
 }

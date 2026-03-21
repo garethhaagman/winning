@@ -1,6 +1,6 @@
 SHELL := /bin/zsh
 
-.PHONY: install dev build lint format up down restart db-generate db-migrate db-push
+.PHONY: install dev build test lint format up down restart tui db-generate db-migrate db-push
 
 install:
 	bun install
@@ -10,6 +10,9 @@ dev:
 
 build:
 	bun run build
+
+test:
+	bun run test
 
 lint:
 	bun run format:check
@@ -24,6 +27,10 @@ down:
 	docker compose down
 
 restart: down up
+
+tui:
+	chmod +x scripts/dev-tui.sh
+	./scripts/dev-tui.sh
 
 db-generate:
 	bun run db:generate

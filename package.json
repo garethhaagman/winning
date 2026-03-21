@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "bun run --filter './apps/*' --parallel dev",
     "build": "bun run --filter './packages/*' --filter './apps/*' build",
+    "test": "bun run --filter './packages/*' --filter './apps/*' test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev:web": "bun run --cwd apps/web dev",
@@ -20,6 +21,7 @@
     "db:push": "bun run --cwd apps/api db:push"
   },
   "devDependencies": {
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "vitest": "^3.2.4"
   }
 }

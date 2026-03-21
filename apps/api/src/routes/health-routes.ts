@@ -5,3 +5,4 @@ import { getHealth } from '../controllers/health-controller'
 export const healthRoutes = Router()
 
 healthRoutes.get('/health', getHealth)
+healthRoutes.get('/ready', getHealth)

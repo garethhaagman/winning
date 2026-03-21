@@ -7,14 +7,8 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "types": [
-      "node",
-      "bun"
-    ],
+    "types": ["node", "bun"],
     "baseUrl": "."
   },
-  "include": [
-    "src",
-    "prisma"
-  ]
+  "include": ["src", "prisma", "vitest.config.ts"]
 }
