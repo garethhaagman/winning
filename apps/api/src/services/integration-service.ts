@@ -1,0 +1,65 @@
+import type { OnboardingStatus } from '@winning/types'
+import { Prisma, type IntegrationProvider } from '@prisma/client'
+
+import { AppError } from '../lib/http'
+import { logger } from '../lib/logger'
+import {
+  listUserIntegrations,
+  upsertUserIntegration,
+} from '../repositories/integration-repository'
+import { findUserByWorkosId } from '../repositories/user-repository'
+
+function emptyIntegrations() {
+  return {
+    github: false,
+    slack: false,
+  }
+}
+
+export async function getUserIntegrationStatusByWorkOsId(
+  workosId: string
+): Promise<OnboardingStatus['integrations']> {
+  const user = await findUserByWorkosId(workosId)
+
+  if (!user) {
+    return emptyIntegrations()
+  }
+
+  const integrations = await listUserIntegrations(user.id)
+
+  return {
+    github: integrations.some((integration) => integration.provider === 'GITHUB'),
+    slack: integrations.some((integration) => integration.provider === 'SLACK'),
+  }
+}
+
+export async function connectIntegration(input: {
+  workosId: string
+  provider: IntegrationProvider
+  externalId?: string | null
+  metadata?: Prisma.InputJsonValue | null
+}) {
+  const user = await findUserByWorkosId(input.workosId)
+
+  if (!user) {
+    throw new AppError('user_not_found', 'User not found in database', 404)
+  }
+
+  const integration = await upsertUserIntegration({
+    userId: user.id,
+    provider: input.provider,
+    externalId: input.externalId,
+    metadata: input.metadata,
+  })
+
+  logger.info(
+    {
+      provider: input.provider,
+      userId: user.id,
+      workosId: input.workosId,
+    },
+    'User connected integration'
+  )
+
+  return integration
+}

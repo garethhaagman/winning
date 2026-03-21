@@ -2,6 +2,7 @@ import type { OnboardingStatus } from '@winning/types'
 
 import { AppError } from '../lib/http'
 import { logger } from '../lib/logger'
+import { getUserIntegrationStatusByWorkOsId } from './integration-service'
 import {
   findUserByWorkosId,
   updateUserRole,
@@ -31,15 +32,20 @@ export async function getUserRole(
   workosId: string
 ): Promise<OnboardingStatus> {
   const user = await findUserByWorkosId(workosId)
+  const integrations = await getUserIntegrationStatusByWorkOsId(workosId)
 
   if (!user) {
-    return { role: null }
+    return {
+      role: null,
+      integrations,
+    }
   }
 
   return {
     role: user.role
       ? (user.role.toLowerCase() as 'sales' | 'engineering')
       : null,
+    integrations,
   }
 }
 
@@ -58,9 +64,12 @@ export async function changeRole(
 
   logger.info({ workosId, role }, 'User changed role')
 
+  const integrations = await getUserIntegrationStatusByWorkOsId(workosId)
+
   return {
     role: updated.role
       ? (updated.role.toLowerCase() as 'sales' | 'engineering')
       : null,
+    integrations,
   }
 }

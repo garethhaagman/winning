@@ -138,3 +138,11 @@ export function getLoginUrl(returnTo = '/') {
 export function getSignUpUrl(returnTo = '/') {
   return `${apiUrl}/api/auth/signup?returnTo=${encodeURIComponent(returnTo)}`
 }
+
+export function getGitHubConnectUrl(returnTo = '/') {
+  return `${apiUrl}/api/integrations/github/connect?returnTo=${encodeURIComponent(returnTo)}`
+}
+
+export function getSlackConnectUrl(returnTo = '/') {
+  return `${apiUrl}/api/integrations/slack/connect?returnTo=${encodeURIComponent(returnTo)}`
+}

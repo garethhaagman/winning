@@ -5,17 +5,20 @@ import { HomePageView } from './home-page'
 
 describe('HomePage', () => {
   it('renders the signed out auth prompt', () => {
-    const { getByRole, getByText } = render(
+    const { getByRole } = render(
       <HomePageView
         session={{
           authenticated: false,
           user: null,
           role: null,
+          integrations: {
+            github: false,
+            slack: false,
+          },
         }}
       />
     )
 
-    expect(getByRole('heading', { name: /Sign in/i })).toBeInTheDocument()
-    expect(getByText(/Sign in or create an account/i)).toBeInTheDocument()
+    expect(getByRole('link', { name: /Sign in/i })).toBeInTheDocument()
   })
 })

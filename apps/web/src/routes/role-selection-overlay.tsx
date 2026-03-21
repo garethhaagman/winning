@@ -5,14 +5,18 @@ import {
   SlackLogo,
 } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-import type { UserRole } from '@winning/types'
+import type { AuthSession, UserRole } from '@winning/types'
 import { Button } from '../components/ui/button'
 import { IntegrationCard } from '../components/ui/integration-card'
 import { RoleCard } from '../components/ui/role-card'
 import { Stepper } from '../components/ui/stepper'
-import { updateRole } from '../lib/api-client'
+import {
+  getGitHubConnectUrl,
+  getSlackConnectUrl,
+  updateRole,
+} from '../lib/api-client'
 
 type Integration = {
   id: string
@@ -57,18 +61,78 @@ const engineeringIntegrations: Integration[] = [
   },
 ]
 
-export function RoleSelectionOverlay() {
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null)
-  const [phase, setPhase] = useState<'role' | 'integrations'>('role')
-  const [currentStep, setCurrentStep] = useState(0)
+const onboardingStorageKey = 'winning-onboarding-state'
+
+type RoleSelectionOverlayProps = {
+  session: AuthSession
+}
+
+type StoredOnboardingState = {
+  selectedRole: UserRole | null
+  phase: 'role' | 'integrations'
+  currentStep: number
+  connectedIntegrations: string[]
+}
+
+function loadStoredOnboardingState(): StoredOnboardingState | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  const raw = window.sessionStorage.getItem(onboardingStorageKey)
+
+  if (!raw) {
+    return null
+  }
+
+  try {
+    return JSON.parse(raw) as StoredOnboardingState
+  } catch {
+    return null
+  }
+}
+
+function clearStoredOnboardingState() {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  window.sessionStorage.removeItem(onboardingStorageKey)
+}
+
+export function RoleSelectionOverlay({ session }: RoleSelectionOverlayProps) {
+  const storedState = loadStoredOnboardingState()
+  const [selectedRole, setSelectedRole] = useState<UserRole | null>(
+    storedState?.selectedRole ?? null
+  )
+  const [phase, setPhase] = useState<'role' | 'integrations'>(
+    storedState?.phase ?? 'role'
+  )
+  const [currentStep, setCurrentStep] = useState(storedState?.currentStep ?? 0)
   const [connectedIntegrations, setConnectedIntegrations] = useState<
     Set<string>
-  >(new Set())
+  >(new Set(storedState?.connectedIntegrations ?? []))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const integrations =
     selectedRole === 'sales' ? salesIntegrations : engineeringIntegrations
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    window.sessionStorage.setItem(
+      onboardingStorageKey,
+      JSON.stringify({
+        selectedRole,
+        phase,
+        currentStep,
+        connectedIntegrations: [...connectedIntegrations],
+      } satisfies StoredOnboardingState)
+    )
+  }, [connectedIntegrations, currentStep, phase, selectedRole])
 
   function handleRoleContinue() {
     if (!selectedRole) return
@@ -76,6 +140,16 @@ export function RoleSelectionOverlay() {
   }
 
   function handleConnect(id: string) {
+    if (id === 'github') {
+      window.location.href = getGitHubConnectUrl('/')
+      return
+    }
+
+    if (id === 'slack') {
+      window.location.href = getSlackConnectUrl('/')
+      return
+    }
+
     setConnectedIntegrations((prev) => new Set(prev).add(id))
   }
 
@@ -87,6 +161,7 @@ export function RoleSelectionOverlay() {
         setIsSubmitting(true)
         setError(null)
         await updateRole(selectedRole)
+        clearStoredOnboardingState()
         window.location.href = '/'
       } catch (err) {
         setError(
@@ -142,8 +217,14 @@ export function RoleSelectionOverlay() {
     )
   }
 
+  const persistedConnectedIntegrations = new Set<string>([
+    ...(session.integrations.github ? ['github'] : []),
+    ...(session.integrations.slack ? ['slack'] : []),
+  ])
   const integration = integrations[currentStep]
-  const isConnected = connectedIntegrations.has(integration.id)
+  const isConnected =
+    connectedIntegrations.has(integration.id) ||
+    persistedConnectedIntegrations.has(integration.id)
   const isLastStep = currentStep === integrations.length - 1
   const stepperSteps = integrations.map((i) => ({ label: i.name }))
 

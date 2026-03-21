@@ -30,6 +30,13 @@ const EnvSchema = z.object({
     .url()
     .default('http://localhost:5173'),
   CSRF_SECRET: z.string().min(16).default('winning-local-csrf-secret-1234'),
+  GITHUB_APP_SLUG: z.string().optional(),
+  SLACK_CLIENT_ID: z.string().optional(),
+  SLACK_CLIENT_SECRET: z.string().optional(),
+  SLACK_REDIRECT_URI: z
+    .string()
+    .url()
+    .default('http://localhost:3001/api/integrations/slack/callback'),
 })
 
 const parsed = EnvSchema.parse(process.env)
@@ -48,4 +55,8 @@ export const env = {
   workosRedirectUri: parsed.WORKOS_REDIRECT_URI,
   workosLogoutRedirectUri: parsed.WORKOS_LOGOUT_REDIRECT_URI,
   csrfSecret: parsed.CSRF_SECRET,
+  githubAppSlug: parsed.GITHUB_APP_SLUG,
+  slackClientId: parsed.SLACK_CLIENT_ID,
+  slackClientSecret: parsed.SLACK_CLIENT_SECRET,
+  slackRedirectUri: parsed.SLACK_REDIRECT_URI,
 }

@@ -35,14 +35,28 @@ export const AuthUserSchema = z.object({
 
 export const UserRoleSchema = z.enum(['sales', 'engineering'])
 
+export const IntegrationProviderSchema = z.enum(['github', 'slack'])
+
+export const IntegrationConnectionSchema = z.object({
+  provider: IntegrationProviderSchema,
+  connected: z.boolean(),
+})
+
+export const IntegrationStatusSchema = z.object({
+  github: z.boolean(),
+  slack: z.boolean(),
+})
+
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
   role: UserRoleSchema.nullable(),
+  integrations: IntegrationStatusSchema,
 })
 
 export const OnboardingStatusSchema = z.object({
   role: UserRoleSchema.nullable(),
+  integrations: IntegrationStatusSchema,
 })
 
 export const UpdateRoleRequestSchema = z.object({
@@ -82,6 +96,9 @@ export type ApiEnvelope<T> = ApiSuccessEnvelope<T> | ApiErrorEnvelope
 export type DependencyStatus = z.infer<typeof DependencyStatusSchema>
 export type AuthUser = z.infer<typeof AuthUserSchema>
 export type AuthSession = z.infer<typeof AuthSessionSchema>
+export type IntegrationProvider = z.infer<typeof IntegrationProviderSchema>
+export type IntegrationConnection = z.infer<typeof IntegrationConnectionSchema>
+export type IntegrationStatus = z.infer<typeof IntegrationStatusSchema>
 export type CsrfToken = z.infer<typeof CsrfTokenSchema>
 export type Logout = z.infer<typeof LogoutSchema>
 export type ApiHealth = z.infer<typeof ApiHealthSchema>

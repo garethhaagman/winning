@@ -1,5 +1,6 @@
 import { Outlet, useLoaderData } from 'react-router-dom'
 
+import type { AuthSession } from '@winning/types'
 import { Header } from '../components/ui/header'
 import { RoleSelectionOverlay } from './role-selection-overlay'
 import { rootLayoutLoader } from './root-layout-loader'
@@ -10,7 +11,7 @@ export function RootLayout() {
   >
 
   if (session.authenticated && !session.role) {
-    return <RoleSelectionOverlay />
+    return <RoleSelectionOverlay session={session as AuthSession} />
   }
 
   if (!session.authenticated) {

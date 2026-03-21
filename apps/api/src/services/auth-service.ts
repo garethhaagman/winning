@@ -118,6 +118,10 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
     authenticated: false,
     user: null,
     role: null,
+    integrations: {
+      github: false,
+      slack: false,
+    },
   }
 
   if (!isWorkOsConfigured()) {
@@ -149,6 +153,7 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
       authenticated: true,
       user,
       role: userRole.role,
+      integrations: userRole.integrations,
     }
   } catch {
     return unauthenticated
