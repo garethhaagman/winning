@@ -1,4 +1,7 @@
+import { cva } from 'class-variance-authority'
 import type { ReactNode } from 'react'
+
+import { cn } from '../../lib/cn'
 
 type PanelProps = {
   eyebrow: string
@@ -6,12 +9,18 @@ type PanelProps = {
   children: ReactNode
 }
 
+const panelVariants = cva(
+  'rounded-panel border border-border bg-surface/70 p-space-card shadow-surface'
+)
+
 export function Panel({ eyebrow, title, children }: PanelProps) {
   return (
-    <article className="rounded-3xl border border-border bg-surface/70 p-6">
+    <article className={cn(panelVariants())}>
       <p className="text-sm text-muted">{eyebrow}</p>
-      <h3 className="mt-2 text-2xl font-medium text-foreground">{title}</h3>
-      <div className="mt-3 text-secondary">{children}</div>
+      <h3 className="mt-space-xs text-2xl font-medium text-foreground">
+        {title}
+      </h3>
+      <div className="mt-space-sm text-secondary">{children}</div>
     </article>
   )
 }

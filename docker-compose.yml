@@ -54,8 +54,9 @@ services:
     env_file:
       - apps/api/.env
     command: >
-      sh -lc "bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
+      sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
     environment:
+      HUSKY: 0
       PORT: 3001
       DATABASE_URL: postgresql://winning:winning@postgres:5432/winning?schema=public
       REDIS_URL: redis://redis:6379
@@ -84,8 +85,10 @@ services:
       - api
     env_file:
       - apps/web/.env
-    command: bun run --cwd apps/web dev --host 0.0.0.0 --port 5173
+    command: >
+      sh -lc "HUSKY=0 bun install && bun run --cwd apps/web dev --host 0.0.0.0 --port 5173"
     environment:
+      HUSKY: 0
       VITE_API_URL: http://localhost:3001
     volumes:
       - .:/app

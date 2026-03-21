@@ -1,6 +1,0 @@
-node_modules
-dist
-coverage
-bun.lock
-apps/api/prisma/migrations
-apps/web/storybook-static

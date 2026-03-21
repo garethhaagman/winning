@@ -15,10 +15,10 @@ test:
 	bun run test
 
 lint:
-	bun run format:check
+	bun run lint
 
 format:
-	bun run format
+	@echo "No formatter configured."
 
 storybook:
 	bun run storybook

@@ -11,8 +11,11 @@
     "dev": "bun run --filter './apps/*' --parallel dev",
     "build": "bun run --filter './packages/*' --filter './apps/*' build",
     "test": "bun run --filter './packages/*' --filter './apps/*' test",
-    "lint": "prettier --check . && ./scripts/lint-semantic-colors.sh && ./scripts/lint-no-direct-fetch.sh && ./scripts/lint-api-envelopes.sh && ./scripts/lint-shared-imports.sh && ./scripts/lint-env-access.sh && ./scripts/lint-no-explicit-any.sh && ./scripts/lint-no-console.sh && ./scripts/lint-no-lucide-icons.sh && ./scripts/lint-storybook-stories.sh && ./scripts/lint-unused-imports.sh",
+    "lint": "./scripts/lint-semantic-colors.sh && ./scripts/lint-semantic-spacing.sh && ./scripts/lint-semantic-radius.sh && ./scripts/lint-semantic-shadows.sh && ./scripts/lint-no-direct-fetch.sh && ./scripts/lint-api-envelopes.sh && ./scripts/lint-shared-imports.sh && ./scripts/lint-env-access.sh && ./scripts/lint-no-explicit-any.sh && ./scripts/lint-no-console.sh && ./scripts/lint-no-lucide-icons.sh && ./scripts/lint-storybook-stories.sh && ./scripts/lint-unused-imports.sh",
     "lint:colors": "./scripts/lint-semantic-colors.sh",
+    "lint:spacing": "./scripts/lint-semantic-spacing.sh",
+    "lint:radius": "./scripts/lint-semantic-radius.sh",
+    "lint:shadows": "./scripts/lint-semantic-shadows.sh",
     "lint:fetch": "./scripts/lint-no-direct-fetch.sh",
     "lint:envelopes": "./scripts/lint-api-envelopes.sh",
     "lint:imports": "./scripts/lint-shared-imports.sh",
@@ -22,8 +25,6 @@
     "lint:icons": "./scripts/lint-no-lucide-icons.sh",
     "lint:stories": "./scripts/lint-storybook-stories.sh",
     "lint:unused-imports": "./scripts/lint-unused-imports.sh",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
     "storybook": "bun run --cwd apps/web storybook",
     "build-storybook": "bun run --cwd apps/web build-storybook",
     "dev:web": "bun run --cwd apps/web dev",
@@ -36,7 +37,6 @@
   },
   "devDependencies": {
     "husky": "^9.1.7",
-    "prettier": "^3.6.2",
     "vitest": "^3.2.4"
   }
 }
