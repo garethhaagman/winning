@@ -1,5 +1,5 @@
 {
-  "name": "@winning/shared-types",
+  "name": "@winning/types",
   "version": "0.0.0",
   "private": true,
   "type": "module",

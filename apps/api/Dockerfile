@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY package.json bun.lock bunfig.toml ./
 COPY apps/api/package.json apps/api/package.json
-COPY packages/shared-types/package.json packages/shared-types/package.json
+COPY packages/types/package.json packages/types/package.json
 
 RUN bun install
 

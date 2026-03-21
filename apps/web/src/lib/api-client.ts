@@ -2,7 +2,7 @@ import {
   ApiErrorEnvelopeSchema,
   ApiHealthResponseSchema,
   type ApiHealth,
-} from '@winning/shared-types'
+} from '@winning/types'
 
 const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 

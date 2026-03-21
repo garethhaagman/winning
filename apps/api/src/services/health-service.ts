@@ -1,4 +1,4 @@
-import type { ApiHealth } from '@winning/shared-types'
+import type { ApiHealth } from '@winning/types'
 
 import {
   checkDatabaseHealth,

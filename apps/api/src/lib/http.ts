@@ -1,7 +1,4 @@
-import type {
-  ApiErrorEnvelope,
-  ApiSuccessEnvelope,
-} from '@winning/shared-types'
+import type { ApiErrorEnvelope, ApiSuccessEnvelope } from '@winning/types'
 
 export class AppError extends Error {
   code: string

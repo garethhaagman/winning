@@ -4,7 +4,7 @@
 
 - Routing uses `react-router-dom`.
 - Route loaders own data fetching.
-- API responses are parsed with shared Zod schemas from `@winning/shared-types`.
+- API responses are parsed with shared Zod schemas from `@winning/types`.
 
 ## Backend
 
@@ -19,7 +19,7 @@
 - API responses use a standard envelope.
 - Success: `{ success: true, data: ... }`
 - Error: `{ success: false, error: { code, message, details? } }`
-- Shared runtime schemas live in `packages/shared-types`.
+- Shared runtime schemas live in `packages/types`.
 
 ## Infrastructure
 
