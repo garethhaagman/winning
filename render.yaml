@@ -99,7 +99,7 @@ services:
       - key: WORKOS_COOKIE_PASSWORD
         sync: false
       - key: WORKOS_REDIRECT_URI
-        value: https://legendary-api.onrender.com/api/auth/callback
+        value: https://legendary-web.onrender.com/api/auth/callback
       - key: WORKOS_LOGOUT_REDIRECT_URI
         value: https://legendary-web.onrender.com
       - key: CSRF_SECRET
@@ -111,7 +111,7 @@ services:
       - key: SLACK_CLIENT_SECRET
         sync: false
       - key: SLACK_REDIRECT_URI
-        value: https://legendary-api.onrender.com/api/integrations/slack/callback
+        value: https://legendary-web.onrender.com/api/integrations/slack/callback
 
   - type: web
     name: legendary-web
@@ -125,6 +125,9 @@ services:
     staticPublishPath: ./apps/web/dist
     routes:
       - type: rewrite
+        source: /api/*
+        destination: https://legendary-api.onrender.com/api/*
+      - type: rewrite
         source: /*
         destination: /index.html
     envVars:
@@ -135,4 +138,4 @@ services:
       - key: NODE_ENV
         value: production
       - key: VITE_API_URL
-        value: https://legendary-api.onrender.com
+        value: ""
