@@ -16,7 +16,7 @@ services:
     plan: starter
     image:
       url: docker.io/minio/minio:latest
-    dockerCommand: minio server /data --console-address ":9001"
+    dockerCommand: minio server /data --console-address "0.0.0.0:9001"
     healthCheckPath: /minio/health/live
     disk:
       name: data
