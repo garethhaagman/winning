@@ -1,4 +1,4 @@
-import { SignIn } from '@phosphor-icons/react'
+import { UserCircle } from '@phosphor-icons/react'
 import { useLoaderData } from 'react-router-dom'
 
 import type { AuthSession } from '@winning/types'
@@ -40,7 +40,7 @@ export function HomePageView({ session }: HomePageViewProps) {
 
   return (
     <section className="flex flex-1 flex-col items-center justify-center">
-      <SignIn size={32} weight="regular" className="text-muted" />
+      <UserCircle size={24} weight="regular" className="text-muted" />
       <div className="mt-space-md">
         <Button size="sm" asChild>
           <a href={getLoginUrl('/')}>Sign in</a>
