@@ -38,17 +38,15 @@ export const UserRoleSchema = z.enum(['sales', 'engineering'])
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
-  onboardingCompleted: z.boolean(),
   role: UserRoleSchema.nullable(),
 })
 
 export const OnboardingStatusSchema = z.object({
-  onboardingCompleted: z.boolean(),
   role: UserRoleSchema.nullable(),
 })
 
-export const CompleteOnboardingRequestSchema = z.object({
-  role: UserRoleSchema,
+export const UpdateRoleRequestSchema = z.object({
+  role: UserRoleSchema.nullable(),
 })
 
 export const CsrfTokenSchema = z.object({
@@ -93,9 +91,7 @@ export type CsrfTokenResponse = z.infer<typeof CsrfTokenResponseSchema>
 export type LogoutResponse = z.infer<typeof LogoutResponseSchema>
 export type UserRole = z.infer<typeof UserRoleSchema>
 export type OnboardingStatus = z.infer<typeof OnboardingStatusSchema>
-export type CompleteOnboardingRequest = z.infer<
-  typeof CompleteOnboardingRequestSchema
->
+export type UpdateRoleRequest = z.infer<typeof UpdateRoleRequestSchema>
 export type OnboardingStatusResponse = z.infer<
   typeof OnboardingStatusResponseSchema
 >

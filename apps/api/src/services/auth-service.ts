@@ -8,7 +8,7 @@ import {
   isWorkOsConfigured,
 } from '../lib/workos'
 import { env } from '../lib/env'
-import { getOnboardingStatus } from './user-service'
+import { getUserRole } from './user-service'
 
 function assertWorkOsConfigured() {
   if (!isWorkOsConfigured()) {
@@ -117,7 +117,6 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
   const unauthenticated: AuthSession = {
     authenticated: false,
     user: null,
-    onboardingCompleted: false,
     role: null,
   }
 
@@ -144,13 +143,12 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
     }
 
     const user = mapAuthUser(result.user)
-    const onboarding = await getOnboardingStatus(user.id)
+    const userRole = await getUserRole(user.id)
 
     return {
       authenticated: true,
       user,
-      onboardingCompleted: onboarding.onboardingCompleted,
-      role: onboarding.role,
+      role: userRole.role,
     }
   } catch {
     return unauthenticated

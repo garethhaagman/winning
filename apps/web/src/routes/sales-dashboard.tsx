@@ -1,7 +1,4 @@
-import { Notebook, SlackLogo } from '@phosphor-icons/react'
-
 import type { AuthUser } from '@winning/types'
-import { IntegrationCard } from '../components/ui/integration-card'
 
 type SalesDashboardProps = {
   user: AuthUser
@@ -15,30 +12,8 @@ export function SalesDashboard({ user }: SalesDashboardProps) {
           Welcome back, {user.firstName ?? user.email}
         </h1>
         <p className="mt-space-xs text-sm text-secondary">
-          Manage your integrations and track your pipeline.
+          Your sales dashboard is ready.
         </p>
-      </div>
-
-      <div className="mt-space-xl">
-        <h2 className="text-sm font-medium text-foreground">
-          Your Integrations
-        </h2>
-        <div className="mt-space-sm flex flex-col gap-space-sm">
-          <IntegrationCard
-            name="Granola"
-            description="AI-powered meeting notes and insights."
-            icon={Notebook}
-            connected={false}
-            onConnect={() => {}}
-          />
-          <IntegrationCard
-            name="Slack"
-            description="Team communication and notifications."
-            icon={SlackLogo}
-            connected={false}
-            onConnect={() => {}}
-          />
-        </div>
       </div>
     </section>
   )

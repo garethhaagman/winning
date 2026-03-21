@@ -27,12 +27,9 @@ export async function upsertUserByWorkosId(data: {
   })
 }
 
-export async function updateUserRole(workosId: string, role: UserRole) {
+export async function updateUserRole(workosId: string, role: UserRole | null) {
   return prisma.user.update({
     where: { workosId },
-    data: {
-      role,
-      onboardingCompleted: true,
-    },
+    data: { role },
   })
 }

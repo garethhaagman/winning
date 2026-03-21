@@ -1,12 +1,17 @@
 import { Outlet, useLoaderData } from 'react-router-dom'
 
 import { Header } from '../components/ui/header'
+import { RoleSelectionOverlay } from './role-selection-overlay'
 import { rootLayoutLoader } from './root-layout-loader'
 
 export function RootLayout() {
   const { session } = useLoaderData() as Awaited<
     ReturnType<typeof rootLayoutLoader>
   >
+
+  if (session.authenticated && !session.role) {
+    return <RoleSelectionOverlay />
+  }
 
   return (
     <main className="min-h-screen bg-page text-foreground">

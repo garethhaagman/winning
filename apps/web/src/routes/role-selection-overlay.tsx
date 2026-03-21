@@ -6,14 +6,13 @@ import {
 } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 import type { UserRole } from '@winning/types'
 import { Button } from '../components/ui/button'
 import { IntegrationCard } from '../components/ui/integration-card'
 import { RoleCard } from '../components/ui/role-card'
 import { Stepper } from '../components/ui/stepper'
-import { completeOnboarding } from '../lib/api-client'
+import { updateRole } from '../lib/api-client'
 
 type Integration = {
   id: string
@@ -58,8 +57,7 @@ const engineeringIntegrations: Integration[] = [
   },
 ]
 
-export function OnboardingPage() {
-  const navigate = useNavigate()
+export function RoleSelectionOverlay() {
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null)
   const [phase, setPhase] = useState<'role' | 'integrations'>('role')
   const [currentStep, setCurrentStep] = useState(0)
@@ -88,13 +86,12 @@ export function OnboardingPage() {
       try {
         setIsSubmitting(true)
         setError(null)
-        await completeOnboarding(selectedRole!)
-        navigate('/', { replace: true })
+        await updateRole(selectedRole)
+        window.location.href = '/'
       } catch (err) {
         setError(
           err instanceof Error ? err.message : 'Something went wrong'
         )
-      } finally {
         setIsSubmitting(false)
       }
     } else {
@@ -104,19 +101,16 @@ export function OnboardingPage() {
 
   if (phase === 'role') {
     return (
-      <section className="flex flex-1 items-center justify-center px-space-page-x py-space-page-y">
-        <div className="w-full max-w-lg overflow-hidden rounded-dialog border border-border bg-surfaceAlt p-space-xl shadow-overlay">
-          <p className="text-xs font-medium uppercase tracking-widest text-muted">
-            : Onboarding :
-          </p>
-          <h1 className="mt-space-xs text-3xl font-medium text-foreground">
+      <main className="flex min-h-screen items-center justify-center bg-page px-space-page-x text-foreground">
+        <div className="w-full max-w-lg">
+          <h1 className="text-3xl font-medium text-foreground">
             What do you do?
           </h1>
           <p className="mt-space-sm text-sm text-secondary">
             Select the role that best describes your work.
           </p>
 
-          <div className="mt-space-lg grid grid-cols-2 gap-space-md">
+          <div className="mt-space-xl grid grid-cols-2 gap-space-md">
             <RoleCard
               role="sales"
               selected={selectedRole === 'sales'}
@@ -144,7 +138,7 @@ export function OnboardingPage() {
             </Button>
           </div>
         </div>
-      </section>
+      </main>
     )
   }
 
@@ -154,14 +148,14 @@ export function OnboardingPage() {
   const stepperSteps = integrations.map((i) => ({ label: i.name }))
 
   return (
-    <section className="flex flex-1 items-center justify-center px-space-page-x py-space-page-y">
-      <div className="w-full max-w-lg overflow-hidden rounded-dialog border border-border bg-surfaceAlt p-space-xl shadow-overlay">
+    <main className="flex min-h-screen items-center justify-center bg-page px-space-page-x text-foreground">
+      <div className="w-full max-w-lg">
         <div className="mb-space-xl">
           <Stepper steps={stepperSteps} currentStep={currentStep} />
         </div>
 
         <p className="text-xs font-medium uppercase tracking-widest text-muted">
-          : Step {currentStep + 1} of {integrations.length} :
+          Step {currentStep + 1} of {integrations.length}
         </p>
         <h2 className="mt-space-xs text-2xl font-medium text-foreground">
           Connect to {integration.name}
@@ -200,6 +194,6 @@ export function OnboardingPage() {
           </Button>
         </div>
       </div>
-    </section>
+    </main>
   )
 }

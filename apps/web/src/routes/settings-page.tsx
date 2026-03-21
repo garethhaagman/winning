@@ -21,15 +21,15 @@ export function SettingsPage() {
   const hasChanged = role !== session.role
 
   function handleRoleChange(event: ChangeEvent<HTMLSelectElement>) {
-    const newRole = event.target.value as UserRole
+    const value = event.target.value
 
-    setRole(newRole)
+    setRole(value === '' ? null : (value as UserRole))
     setSaved(false)
     setError(null)
   }
 
   async function handleSave() {
-    if (!role || !hasChanged) return
+    if (!hasChanged) return
 
     setIsSaving(true)
     setSaved(false)
@@ -74,6 +74,7 @@ export function SettingsPage() {
             disabled={isSaving}
             className="w-full appearance-none rounded-control border border-border bg-surface py-space-control-y pl-space-control-x pr-space-xl text-sm text-foreground transition focus:outline-none focus:ring-2 focus:ring-accent/40 disabled:opacity-50"
           >
+            <option value="">None (reset onboarding)</option>
             <option value="sales">Sales</option>
             <option value="engineering">Engineering</option>
           </select>

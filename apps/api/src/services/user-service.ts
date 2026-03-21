@@ -27,17 +27,16 @@ export async function syncUserOnLogin(user: {
   return dbUser
 }
 
-export async function getOnboardingStatus(
+export async function getUserRole(
   workosId: string
 ): Promise<OnboardingStatus> {
   const user = await findUserByWorkosId(workosId)
 
   if (!user) {
-    return { onboardingCompleted: false, role: null }
+    return { role: null }
   }
 
   return {
-    onboardingCompleted: user.onboardingCompleted,
     role: user.role
       ? (user.role.toLowerCase() as 'sales' | 'engineering')
       : null,
@@ -46,7 +45,7 @@ export async function getOnboardingStatus(
 
 export async function changeRole(
   workosId: string,
-  role: 'sales' | 'engineering'
+  role: 'sales' | 'engineering' | null
 ): Promise<OnboardingStatus> {
   const user = await findUserByWorkosId(workosId)
 
@@ -54,44 +53,12 @@ export async function changeRole(
     throw new AppError('user_not_found', 'User not found in database', 404)
   }
 
-  const prismaRole = role.toUpperCase() as 'SALES' | 'ENGINEERING'
+  const prismaRole = role ? (role.toUpperCase() as 'SALES' | 'ENGINEERING') : null
   const updated = await updateUserRole(workosId, prismaRole)
 
   logger.info({ workosId, role }, 'User changed role')
 
   return {
-    onboardingCompleted: updated.onboardingCompleted,
-    role: updated.role
-      ? (updated.role.toLowerCase() as 'sales' | 'engineering')
-      : null,
-  }
-}
-
-export async function completeOnboarding(
-  workosId: string,
-  role: 'sales' | 'engineering'
-): Promise<OnboardingStatus> {
-  const user = await findUserByWorkosId(workosId)
-
-  if (!user) {
-    throw new AppError('user_not_found', 'User not found in database', 404)
-  }
-
-  if (user.onboardingCompleted) {
-    throw new AppError(
-      'onboarding_already_completed',
-      'Onboarding has already been completed',
-      409
-    )
-  }
-
-  const prismaRole = role.toUpperCase() as 'SALES' | 'ENGINEERING'
-  const updated = await updateUserRole(workosId, prismaRole)
-
-  logger.info({ workosId, role }, 'User completed onboarding')
-
-  return {
-    onboardingCompleted: updated.onboardingCompleted,
     role: updated.role
       ? (updated.role.toLowerCase() as 'sales' | 'engineering')
       : null,

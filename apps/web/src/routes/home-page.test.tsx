@@ -10,7 +10,6 @@ describe('HomePage', () => {
         session={{
           authenticated: false,
           user: null,
-          onboardingCompleted: false,
           role: null,
         }}
       />
