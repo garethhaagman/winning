@@ -39,11 +39,13 @@ export async function connectGitHubController(
   request: Request,
   response: Response
 ) {
+  const user = await requireAuthenticatedWorkOsUser(request)
   const returnTo =
     typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
 
   response.redirect(
     getGitHubConnectUrl({
+      workosId: user.id,
       returnTo,
     })
   )
@@ -53,11 +55,7 @@ export async function githubCallbackController(
   request: Request,
   response: Response
 ) {
-  const user = await requireAuthenticatedWorkOsUser(request)
-  const returnTo = await connectGitHubFromCallback({
-    request,
-    workosId: user.id,
-  })
+  const returnTo = await connectGitHubFromCallback(request)
 
   response.redirect(`${env.appUrl}${returnTo}`)
 }

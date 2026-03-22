@@ -18,6 +18,7 @@ function normalizeReturnTo(returnTo?: string | null) {
 }
 
 export function getGitHubConnectUrl(input: {
+  workosId: string
   returnTo?: string | null
 }) {
   if (!env.githubAppSlug) {
@@ -29,26 +30,26 @@ export function getGitHubConnectUrl(input: {
   }
 
   const returnTo = normalizeReturnTo(input.returnTo)
+  const state = encodeIntegrationState({
+    provider: 'github',
+    returnTo,
+    workosId: input.workosId,
+  })
 
-  return `https://github.com/apps/${env.githubAppSlug}/installations/new?redirect_url=${encodeURIComponent(`${env.apiUrl}/api/integrations/github/callback?returnTo=${encodeURIComponent(returnTo)}`)}`
+  return `https://github.com/apps/${env.githubAppSlug}/installations/new?state=${encodeURIComponent(state)}&redirect_url=${encodeURIComponent(`${env.apiUrl}/api/integrations/github/callback`)}`
 }
 
-export async function connectGitHubFromCallback(input: {
-  request: Request
-  workosId: string
-}) {
-  const returnTo =
-    typeof input.request.query.returnTo === 'string'
-      ? normalizeReturnTo(input.request.query.returnTo)
-      : '/'
+export async function connectGitHubFromCallback(request: Request) {
+  const stateParam =
+    typeof request.query.state === 'string' ? request.query.state : ''
   const installationId =
-    typeof input.request.query.installation_id === 'string'
-      ? input.request.query.installation_id
-      : typeof input.request.query.installation_id === 'number'
-        ? String(input.request.query.installation_id)
+    typeof request.query.installation_id === 'string'
+      ? request.query.installation_id
+      : typeof request.query.installation_id === 'number'
+        ? String(request.query.installation_id)
         : ''
 
-  if (!installationId) {
+  if (!stateParam || !installationId) {
     throw new AppError(
       'invalid_github_callback',
       'GitHub callback is missing required parameters',
@@ -56,23 +57,29 @@ export async function connectGitHubFromCallback(input: {
     )
   }
 
+  const state = decodeIntegrationState(stateParam)
+
+  if (state.provider !== 'github') {
+    throw new AppError('invalid_state', 'Invalid GitHub callback state', 400)
+  }
+
   await connectIntegration({
-    workosId: input.workosId,
+    workosId: state.workosId,
     provider: 'GITHUB',
     externalId: installationId,
     metadata: {
       setupAction:
-        typeof input.request.query.setup_action === 'string'
-          ? input.request.query.setup_action
+        typeof request.query.setup_action === 'string'
+          ? request.query.setup_action
           : null,
     },
   })
   await syncGitHubInstallation({
     githubInstallationId: installationId,
-    connectedByWorkosId: input.workosId,
+    connectedByWorkosId: state.workosId,
   })
 
-  return returnTo
+  return state.returnTo
 }
 
 export function getSlackConnectUrl(input: {
