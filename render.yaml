@@ -117,7 +117,7 @@ services:
       - key: LINEAR_CLIENT_SECRET
         sync: false
       - key: LINEAR_REDIRECT_URI
-        value: https://legendary-api.onrender.com/api/integrations/linear/callback
+        value: https://legendary-web.onrender.com/api/integrations/linear/callback
 
   - type: web
     name: legendary-web
