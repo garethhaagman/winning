@@ -51,6 +51,27 @@ export const IntegrationStatusSchema = z.object({
   linear: z.boolean(),
 })
 
+export const GitHubPullRequestEventSummarySchema = z.object({
+  id: z.string(),
+  deliveryId: z.string(),
+  repositoryFullName: z.string(),
+  action: z.string(),
+  number: z.number(),
+  title: z.string(),
+  url: z.string().url(),
+  state: z.string(),
+  isMerged: z.boolean(),
+  baseBranch: z.string(),
+  headBranch: z.string(),
+  authorLogin: z.string().nullable(),
+  updatedAt: z.string().nullable(),
+  processedAt: z.string().nullable(),
+})
+
+export const GitHubPullRequestEventsSchema = z.object({
+  events: z.array(GitHubPullRequestEventSummarySchema),
+})
+
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
@@ -89,6 +110,8 @@ export const CsrfTokenResponseSchema = ApiSuccessEnvelopeSchema(CsrfTokenSchema)
 export const LogoutResponseSchema = ApiSuccessEnvelopeSchema(LogoutSchema)
 export const OnboardingStatusResponseSchema =
   ApiSuccessEnvelopeSchema(OnboardingStatusSchema)
+export const GitHubPullRequestEventsResponseSchema =
+  ApiSuccessEnvelopeSchema(GitHubPullRequestEventsSchema)
 
 export type ApiError = z.infer<typeof ApiErrorSchema>
 export type ApiSuccessEnvelope<T> = {
@@ -103,6 +126,12 @@ export type AuthSession = z.infer<typeof AuthSessionSchema>
 export type IntegrationProvider = z.infer<typeof IntegrationProviderSchema>
 export type IntegrationConnection = z.infer<typeof IntegrationConnectionSchema>
 export type IntegrationStatus = z.infer<typeof IntegrationStatusSchema>
+export type GitHubPullRequestEventSummary = z.infer<
+  typeof GitHubPullRequestEventSummarySchema
+>
+export type GitHubPullRequestEvents = z.infer<
+  typeof GitHubPullRequestEventsSchema
+>
 export type CsrfToken = z.infer<typeof CsrfTokenSchema>
 export type Logout = z.infer<typeof LogoutSchema>
 export type ApiHealth = z.infer<typeof ApiHealthSchema>
@@ -115,4 +144,7 @@ export type OnboardingStatus = z.infer<typeof OnboardingStatusSchema>
 export type UpdateRoleRequest = z.infer<typeof UpdateRoleRequestSchema>
 export type OnboardingStatusResponse = z.infer<
   typeof OnboardingStatusResponseSchema
+>
+export type GitHubPullRequestEventsResponse = z.infer<
+  typeof GitHubPullRequestEventsResponseSchema
 >

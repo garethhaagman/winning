@@ -1,0 +1,199 @@
+import { createHmac, createPrivateKey, createSign } from 'node:crypto'
+
+import { env } from '../lib/env'
+import { AppError } from '../lib/http'
+
+type GitHubInstallationResponse = {
+  id: number
+  account?: {
+    login?: string
+    type?: string
+  }
+}
+
+type GitHubRepositoryResponse = {
+  id: number
+  name: string
+  full_name: string
+  default_branch?: string
+  owner?: {
+    login?: string
+  }
+}
+
+function base64UrlEncode(value: string) {
+  return Buffer.from(value)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '')
+}
+
+function requireGitHubAppConfig() {
+  if (!env.githubAppId || !env.githubAppPrivateKey) {
+    throw new AppError(
+      'github_not_configured',
+      'GitHub App credentials are not configured',
+      503
+    )
+  }
+}
+
+function buildGitHubAppJwt() {
+  requireGitHubAppConfig()
+  const privateKey = env.githubAppPrivateKey
+
+  if (!privateKey) {
+    throw new AppError(
+      'github_not_configured',
+      'GitHub App private key is not configured',
+      503
+    )
+  }
+
+  const now = Math.floor(Date.now() / 1000)
+  const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      iat: now - 60,
+      exp: now + 600,
+      iss: env.githubAppId,
+    })
+  )
+  const unsignedToken = `${header}.${payload}`
+  const signer = createSign('RSA-SHA256')
+
+  signer.update(unsignedToken)
+  signer.end()
+
+  const signature = signer
+    .sign(createPrivateKey(privateKey))
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '')
+
+  return `${unsignedToken}.${signature}`
+}
+
+async function githubRequest<T>(
+  path: string,
+  init: RequestInit & { token: string }
+): Promise<T> {
+  const response = await fetch(`https://api.github.com${path}`, {
+    ...init,
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${init.token}`,
+      'User-Agent': 'winning-github-app',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(init.headers ?? {}),
+    },
+  })
+
+  if (!response.ok) {
+    throw new AppError(
+      'github_api_error',
+      `GitHub API request failed with status ${response.status}`,
+      502
+    )
+  }
+
+  return (await response.json()) as T
+}
+
+export async function getGitHubInstallation(
+  installationId: string
+): Promise<GitHubInstallationResponse> {
+  const appToken = buildGitHubAppJwt()
+
+  return githubRequest<GitHubInstallationResponse>(
+    `/app/installations/${installationId}`,
+    {
+      method: 'GET',
+      token: appToken,
+    }
+  )
+}
+
+export async function createGitHubInstallationAccessToken(
+  installationId: string
+) {
+  const appToken = buildGitHubAppJwt()
+  const payload = await githubRequest<{ token: string }>(
+    `/app/installations/${installationId}/access_tokens`,
+    {
+      method: 'POST',
+      token: appToken,
+    }
+  )
+
+  return payload.token
+}
+
+export async function listGitHubInstallationRepositories(installationId: string) {
+  const token = await createGitHubInstallationAccessToken(installationId)
+  const payload = await githubRequest<{
+    repositories?: GitHubRepositoryResponse[]
+  }>('/installation/repositories', {
+    method: 'GET',
+    token,
+  })
+
+  return payload.repositories ?? []
+}
+
+export async function downloadGitHubRepositoryArchive(input: {
+  installationId: string
+  owner: string
+  repo: string
+  ref?: string | null
+}) {
+  const token = await createGitHubInstallationAccessToken(input.installationId)
+  const refQuery = input.ref ? `?ref=${encodeURIComponent(input.ref)}` : ''
+  const response = await fetch(
+    `https://api.github.com/repos/${input.owner}/${input.repo}/zipball${refQuery}`,
+    {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'User-Agent': 'winning-github-app',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      redirect: 'follow',
+    }
+  )
+
+  if (!response.ok || !response.body) {
+    throw new AppError(
+      'github_archive_failed',
+      'Failed to download repository archive from GitHub',
+      502
+    )
+  }
+
+  return response
+}
+
+export function verifyGitHubWebhookSignature(input: {
+  payload: Buffer
+  signature?: string
+}) {
+  if (!env.githubWebhookSecret) {
+    throw new AppError(
+      'github_not_configured',
+      'GitHub webhook secret is not configured',
+      503
+    )
+  }
+
+  if (!input.signature) {
+    return false
+  }
+
+  const expected = `sha256=${createHmac('sha256', env.githubWebhookSecret)
+    .update(input.payload)
+    .digest('hex')}`
+
+  return expected === input.signature
+}

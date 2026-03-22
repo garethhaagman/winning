@@ -3,10 +3,12 @@ import {
   ApiHealthResponseSchema,
   AuthSessionResponseSchema,
   CsrfTokenResponseSchema,
+  GitHubPullRequestEventsResponseSchema,
   LogoutResponseSchema,
   OnboardingStatusResponseSchema,
   type AuthSession,
   type ApiHealth,
+  type GitHubPullRequestEventSummary,
   type OnboardingStatus,
   type UserRole,
 } from '@winning/types'
@@ -52,6 +54,30 @@ export async function fetchAuthSession(): Promise<AuthSession> {
   const parsed = AuthSessionResponseSchema.parse(body)
 
   return parsed.data
+}
+
+export async function fetchRecentGitHubPullRequestEvents(): Promise<
+  GitHubPullRequestEventSummary[]
+> {
+  const response = await fetch(`${apiUrl}/api/integrations/github/events`, {
+    cache: 'no-store',
+    credentials: 'include',
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to load GitHub events')
+  }
+
+  const parsed = GitHubPullRequestEventsResponseSchema.parse(body)
+
+  return parsed.data.events
 }
 
 export async function logout(): Promise<string> {

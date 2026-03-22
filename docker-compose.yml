@@ -52,7 +52,7 @@ services:
       - redis
       - minio
     command: >
-      sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api dev"
+      sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api db:push && bun run --cwd apps/api dev"
     environment:
       HUSKY: 0
       PORT: 3001

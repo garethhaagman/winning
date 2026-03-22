@@ -27,6 +27,7 @@ model User {
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
   integrations        UserIntegration[]
+  githubInstallations GitHubInstallation[] @relation("GitHubInstallationConnectedByUser")
 }
 
 model UserIntegration {
@@ -42,4 +43,81 @@ model UserIntegration {
   user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, provider])
+}
+
+model GitHubInstallation {
+  id                   String   @id @default(cuid())
+  githubInstallationId String   @unique
+  connectedByUserId    String?
+  accountLogin         String?
+  accountType          String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  connectedByUser User? @relation("GitHubInstallationConnectedByUser", fields: [connectedByUserId], references: [id], onDelete: SetNull)
+  repositories    GitHubRepository[]
+
+  @@index([connectedByUserId])
+}
+
+model GitHubRepository {
+  id                   String   @id @default(cuid())
+  installationId       String
+  githubRepositoryId   String   @unique
+  owner                String
+  name                 String
+  fullName             String   @unique
+  defaultBranch        String
+  lastMainProcessedSha String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  installation GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  pushEvents    GitHubPushEvent[]
+  pullRequestEvents GitHubPullRequestEvent[]
+
+  @@index([installationId])
+}
+
+model GitHubPushEvent {
+  id           String   @id @default(cuid())
+  repositoryId String
+  deliveryId   String   @unique
+  ref          String
+  beforeSha    String
+  afterSha     String
+  pushedAt     DateTime
+  processedAt  DateTime?
+  createdAt    DateTime @default(now())
+
+  repository GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, ref, pushedAt])
+}
+
+model GitHubPullRequestEvent {
+  id                  String   @id @default(cuid())
+  repositoryId        String
+  deliveryId          String   @unique
+  githubPullRequestId String
+  action              String
+  number              Int
+  title               String
+  url                 String
+  state               String
+  isMerged            Boolean  @default(false)
+  baseBranch          String
+  headBranch          String
+  authorLogin         String?
+  createdAtGitHub     DateTime?
+  updatedAtGitHub     DateTime?
+  closedAtGitHub      DateTime?
+  mergedAtGitHub      DateTime?
+  processedAt         DateTime?
+  createdAt           DateTime @default(now())
+
+  repository GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, updatedAtGitHub])
+  @@index([repositoryId, number])
 }

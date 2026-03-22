@@ -7,6 +7,7 @@ describe('HomePage', () => {
   it('renders the signed out auth prompt', () => {
     const { getByRole } = render(
       <HomePageView
+        githubEvents={[]}
         session={{
           authenticated: false,
           user: null,

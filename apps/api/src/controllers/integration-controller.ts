@@ -1,8 +1,16 @@
 import type { Request, Response } from 'express'
 
 import { env } from '../lib/env'
-import { AppError } from '../lib/http'
+import { AppError, successResponse } from '../lib/http'
 import { getAuthSession } from '../services/auth-service'
+import {
+  getUserGitHubRepositoryArchive,
+  listRecentUserGitHubPullRequestEvents,
+  listUserGitHubRepositories,
+  processGitHubPullRequestWebhook,
+  processGitHubPushWebhook,
+} from '../services/github-integration-service'
+import { verifyGitHubWebhookSignature } from '../services/github-app-service'
 import {
   connectLinearFromCallback,
   connectGitHubFromCallback,
@@ -47,6 +55,129 @@ export async function githubCallbackController(
   })
 
   response.redirect(`${env.appUrl}${returnTo}`)
+}
+
+export async function listGitHubRepositoriesController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const repositories = await listUserGitHubRepositories(user.id)
+
+  response.json(
+    successResponse({
+      repositories: repositories.map((repository) => ({
+        id: repository.id,
+        githubRepositoryId: repository.githubRepositoryId,
+        owner: repository.owner,
+        name: repository.name,
+        fullName: repository.fullName,
+        defaultBranch: repository.defaultBranch,
+        lastMainProcessedSha: repository.lastMainProcessedSha,
+      })),
+    })
+  )
+}
+
+export async function listRecentGitHubPullRequestEventsController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const events = await listRecentUserGitHubPullRequestEvents(user.id)
+
+  response.json(successResponse({ events }))
+}
+
+export async function downloadGitHubRepositoryArchiveController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const repositoryId =
+    typeof request.params.repositoryId === 'string'
+      ? request.params.repositoryId
+      : ''
+
+  if (!repositoryId) {
+    throw new AppError(
+      'github_repository_not_found',
+      'Repository not found',
+      404
+    )
+  }
+  const ref =
+    typeof request.query.ref === 'string' && request.query.ref.length > 0
+      ? request.query.ref
+      : null
+  const { repository, response: archiveResponse } =
+    await getUserGitHubRepositoryArchive({
+      repositoryId,
+      userId: user.id,
+      ref,
+    })
+
+  response.setHeader('Content-Type', 'application/zip')
+  response.setHeader(
+    'Content-Disposition',
+    `attachment; filename="${repository.owner}-${repository.name}-${ref ?? repository.defaultBranch}.zip"`
+  )
+
+  const arrayBuffer = await archiveResponse.arrayBuffer()
+
+  response.send(Buffer.from(arrayBuffer))
+}
+
+export async function githubWebhookController(
+  request: Request,
+  response: Response
+) {
+  const payload = Buffer.isBuffer(request.body)
+    ? request.body
+    : Buffer.from(JSON.stringify(request.body ?? {}))
+  const signatureHeader = request.header('X-Hub-Signature-256')
+  const deliveryId = request.header('X-GitHub-Delivery')
+  const event = request.header('X-GitHub-Event')
+
+  if (!deliveryId || !event) {
+    throw new AppError(
+      'github_webhook_invalid',
+      'GitHub webhook is missing required headers',
+      400
+    )
+  }
+
+  if (
+    !verifyGitHubWebhookSignature({
+      payload,
+      signature: signatureHeader,
+    })
+  ) {
+    throw new AppError(
+      'github_webhook_invalid_signature',
+      'GitHub webhook signature is invalid',
+      401
+    )
+  }
+
+  const parsedPayload = JSON.parse(payload.toString('utf8')) as Record<
+    string,
+    unknown
+  >
+  const result =
+    event === 'pull_request'
+      ? await processGitHubPullRequestWebhook({
+          deliveryId,
+          event,
+          payload: parsedPayload,
+        })
+      : await processGitHubPushWebhook({
+          deliveryId,
+          event,
+          payload: parsedPayload,
+        })
+
+  response.json(successResponse(result))
 }
 
 export async function connectSlackController(

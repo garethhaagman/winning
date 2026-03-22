@@ -6,6 +6,7 @@ import {
   decodeIntegrationState,
   encodeIntegrationState,
 } from '../lib/oauth-state'
+import { syncGitHubInstallation } from './github-integration-service'
 import { connectIntegration } from './integration-service'
 
 function normalizeReturnTo(returnTo?: string | null) {
@@ -65,6 +66,10 @@ export async function connectGitHubFromCallback(input: {
           ? input.request.query.setup_action
           : null,
     },
+  })
+  await syncGitHubInstallation({
+    githubInstallationId: installationId,
+    connectedByWorkosId: input.workosId,
   })
 
   return returnTo

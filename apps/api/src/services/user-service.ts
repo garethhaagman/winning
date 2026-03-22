@@ -2,6 +2,7 @@ import type { OnboardingStatus } from '@winning/types'
 
 import { AppError } from '../lib/http'
 import { logger } from '../lib/logger'
+import { disconnectAllIntegrationsForUser } from './integration-service'
 import { getUserIntegrationStatusByWorkOsId } from './integration-service'
 import {
   findUserByWorkosId,
@@ -61,6 +62,10 @@ export async function changeRole(
 
   const prismaRole = role ? (role.toUpperCase() as 'SALES' | 'ENGINEERING') : null
   const updated = await updateUserRole(workosId, prismaRole)
+
+  if (role === null) {
+    await disconnectAllIntegrationsForUser(workosId)
+  }
 
   logger.info({ workosId, role }, 'User changed role')
 

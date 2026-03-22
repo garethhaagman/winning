@@ -1,3 +1,4 @@
+import type { GitHubPullRequestEventSummary } from '@winning/types'
 import { UserCircle } from '@phosphor-icons/react'
 import { useLoaderData } from 'react-router-dom'
 
@@ -10,9 +11,10 @@ import { SalesDashboard } from './sales-dashboard'
 
 type HomePageViewProps = {
   session: AuthSession
+  githubEvents: GitHubPullRequestEventSummary[]
 }
 
-export function HomePageView({ session }: HomePageViewProps) {
+export function HomePageView({ session, githubEvents }: HomePageViewProps) {
   const user = session.authenticated ? session.user : null
 
   if (user) {
@@ -21,7 +23,7 @@ export function HomePageView({ session }: HomePageViewProps) {
     }
 
     if (session.role === 'engineering') {
-      return <EngineeringDashboard user={user} />
+      return <EngineeringDashboard user={user} githubEvents={githubEvents} />
     }
 
     return (
@@ -51,10 +53,10 @@ export function HomePageView({ session }: HomePageViewProps) {
 }
 
 export function HomePage() {
-  const { session } = useLoaderData() as Exclude<
+  const { session, githubEvents } = useLoaderData() as Exclude<
     Awaited<ReturnType<typeof homePageLoader>>,
     Response
   >
 
-  return <HomePageView session={session} />
+  return <HomePageView session={session} githubEvents={githubEvents} />
 }

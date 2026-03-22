@@ -4,9 +4,11 @@ import { Prisma, type IntegrationProvider } from '@prisma/client'
 import { AppError } from '../lib/http'
 import { logger } from '../lib/logger'
 import {
+  deleteUserIntegrations,
   listUserIntegrations,
   upsertUserIntegration,
 } from '../repositories/integration-repository'
+import { deleteGitHubInstallationsByUserId } from '../repositories/github-repository'
 import { findUserByWorkosId } from '../repositories/user-repository'
 
 function emptyIntegrations() {
@@ -64,4 +66,23 @@ export async function connectIntegration(input: {
   )
 
   return integration
+}
+
+export async function disconnectAllIntegrationsForUser(workosId: string) {
+  const user = await findUserByWorkosId(workosId)
+
+  if (!user) {
+    throw new AppError('user_not_found', 'User not found in database', 404)
+  }
+
+  await deleteUserIntegrations(user.id)
+  await deleteGitHubInstallationsByUserId(user.id)
+
+  logger.info(
+    {
+      userId: user.id,
+      workosId,
+    },
+    'User disconnected all integrations'
+  )
 }

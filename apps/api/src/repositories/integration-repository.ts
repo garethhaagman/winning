@@ -35,3 +35,9 @@ export async function upsertUserIntegration(input: {
     },
   })
 }
+
+export async function deleteUserIntegrations(userId: string) {
+  return prisma.userIntegration.deleteMany({
+    where: { userId },
+  })
+}

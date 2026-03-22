@@ -1,10 +1,25 @@
-import type { AuthUser } from '@winning/types'
+import type { AuthUser, GitHubPullRequestEventSummary } from '@winning/types'
+
+import { Panel } from '../components/ui/panel'
 
 type EngineeringDashboardProps = {
   user: AuthUser
+  githubEvents: GitHubPullRequestEventSummary[]
 }
 
-export function EngineeringDashboard({ user }: EngineeringDashboardProps) {
+function formatTimestamp(value: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(value))
+}
+
+export function EngineeringDashboard({
+  user,
+  githubEvents,
+}: EngineeringDashboardProps) {
   return (
     <section className="flex flex-1 flex-col py-space-page-y">
       <div>
@@ -14,6 +29,73 @@ export function EngineeringDashboard({ user }: EngineeringDashboardProps) {
         <p className="mt-space-xs text-sm text-secondary">
           Your engineering dashboard is ready.
         </p>
+      </div>
+
+      <div className="mt-space-xl grid gap-space-lg lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)]">
+        <Panel eyebrow="GitHub" title="Recent pull request events">
+          {githubEvents.length === 0 ? (
+            <p className="text-sm text-muted">
+              No GitHub pull request events have been received yet.
+            </p>
+          ) : (
+            <div className="space-y-space-sm">
+              {githubEvents.map((event) => (
+                <div
+                  key={event.id}
+                  className="rounded-control border border-border bg-page px-space-md py-space-sm"
+                >
+                  <div className="flex items-start justify-between gap-space-md">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        {event.repositoryFullName}
+                      </p>
+                      <p className="mt-space-2xs text-xs uppercase tracking-widest text-muted">
+                        {event.action} #{event.number}
+                      </p>
+                    </div>
+                    <p className="text-xs text-muted">
+                      {event.updatedAt ? formatTimestamp(event.updatedAt) : 'Pending'}
+                    </p>
+                  </div>
+                  <p className="mt-space-sm text-sm text-foreground">
+                    <a href={event.url} target="_blank" rel="noreferrer">
+                      {event.title}
+                    </a>
+                  </p>
+                  <div className="mt-space-sm flex flex-wrap items-center gap-space-xs text-sm text-secondary">
+                    <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
+                      {event.baseBranch}
+                    </span>
+                    <span>from</span>
+                    <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
+                      {event.headBranch}
+                    </span>
+                    <span className="text-muted">
+                      {event.authorLogin ? `by ${event.authorLogin}` : ''}
+                    </span>
+                    {event.isMerged ? (
+                      <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
+                        merged
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel eyebrow="Monitor" title="Event intake">
+          <div className="space-y-space-sm text-sm">
+            <p>
+              GitHub pull request deliveries land on the API webhook and show up here
+              after they are persisted.
+            </p>
+            <p className="text-muted">
+              Use this panel to confirm that PR activity is reaching the app.
+            </p>
+          </div>
+        </Panel>
       </div>
     </section>
   )
