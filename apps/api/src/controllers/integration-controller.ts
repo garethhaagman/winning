@@ -19,6 +19,11 @@ import {
   getGitHubConnectUrl,
   getSlackConnectUrl,
 } from '../services/oauth-integration-service'
+import type { listGitHubRepositoriesByUserId } from '../repositories/github-repository'
+
+type ListedGitHubRepository = Awaited<
+  ReturnType<typeof listGitHubRepositoriesByUserId>
+>[number]
 
 async function requireAuthenticatedWorkOsUser(request: Request) {
   const session = await getAuthSession(request)
@@ -66,7 +71,7 @@ export async function listGitHubRepositoriesController(
 
   response.json(
     successResponse({
-      repositories: repositories.map((repository) => ({
+      repositories: repositories.map((repository: ListedGitHubRepository) => ({
         id: repository.id,
         githubRepositoryId: repository.githubRepositoryId,
         owner: repository.owner,
