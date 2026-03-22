@@ -108,3 +108,5 @@ Defined as CSS custom properties in `apps/web/src/index.css`:
 ## Infrastructure (Docker Compose)
 
 PostgreSQL 16 (port 5432), Redis 7 (port 6379), MinIO (ports 9000/9001) — all on the `winning` network. Default credentials: user `winning`, password `winning` (MinIO: `winningsecret`).
+
+On Render, browser-facing auth/OAuth callbacks should use the `legendary-web.onrender.com/api/...` URL because the web service rewrites `/api/*` to the API and preserves same-site cookie behavior; only server-to-server webhooks should point directly at `legendary-api.onrender.com`.

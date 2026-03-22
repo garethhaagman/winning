@@ -45,3 +45,4 @@ This repository is a Bun workspace monorepo.
 - Store env files only in `apps/web` and `apps/api`.
 - Use `.env.example` in each app as the template.
 - Docker services run on the `winning` network; use `make down` to stop the full stack cleanly.
+- On Render, browser-facing auth/OAuth callbacks should use the `legendary-web.onrender.com/api/...` URL because the web service rewrites `/api/*` to the API and preserves same-site cookie behavior; only server-to-server webhooks should point directly at `legendary-api.onrender.com`.
