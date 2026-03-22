@@ -7,6 +7,12 @@ import { Button } from '../components/ui/button'
 import { updateRole } from '../lib/api-client'
 import { settingsPageLoader } from './settings-page-loader'
 
+const integrationItems = [
+  { id: 'github', label: 'GitHub' },
+  { id: 'linear', label: 'Linear' },
+  { id: 'slack', label: 'Slack' },
+] as const
+
 export function SettingsPage() {
   const { session } = useLoaderData() as Exclude<
     Awaited<ReturnType<typeof settingsPageLoader>>,
@@ -105,6 +111,44 @@ export function SettingsPage() {
         {error && (
           <p className="mt-space-sm text-sm text-danger">{error}</p>
         )}
+      </div>
+
+      <div className="mt-space-2xl max-w-md rounded-panel border border-border bg-surface p-space-lg shadow-surface">
+        <h2 className="text-sm font-medium text-foreground">
+          Connected services
+        </h2>
+        <p className="mt-space-2xs text-xs text-muted">
+          Current integration status for your account.
+        </p>
+
+        <div className="mt-space-md space-y-space-sm">
+          {integrationItems.map((integration) => {
+            const isConnected = session.integrations[integration.id]
+
+            return (
+              <div
+                key={integration.id}
+                className="flex items-center justify-between rounded-control border border-border bg-page px-space-sm py-space-sm"
+              >
+                <div className="flex items-center gap-space-sm">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-control ${
+                      isConnected ? 'bg-success' : 'bg-danger'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm text-foreground">
+                    {integration.label}
+                  </span>
+                </div>
+
+                <span className="text-xs font-medium text-foreground">
+                  {isConnected ? 'Connected' : 'Not connected'}
+                </span>
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )
