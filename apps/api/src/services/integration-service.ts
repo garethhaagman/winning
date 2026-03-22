@@ -5,6 +5,7 @@ import { AppError } from '../lib/http'
 import { logger } from '../lib/logger'
 import {
   deleteUserIntegrations,
+  findUserIntegrationByProvider,
   listUserIntegrations,
   upsertUserIntegration,
 } from '../repositories/integration-repository'
@@ -85,4 +86,20 @@ export async function disconnectAllIntegrationsForUser(workosId: string) {
     },
     'User disconnected all integrations'
   )
+}
+
+export async function getConnectedIntegrationByProvider(input: {
+  workosId: string
+  provider: IntegrationProvider
+}) {
+  const user = await findUserByWorkosId(input.workosId)
+
+  if (!user) {
+    throw new AppError('user_not_found', 'User not found in database', 404)
+  }
+
+  return findUserIntegrationByProvider({
+    userId: user.id,
+    provider: input.provider,
+  })
 }

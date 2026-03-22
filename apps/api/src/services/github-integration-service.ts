@@ -3,6 +3,7 @@ import { findUserByWorkosId } from '../repositories/user-repository'
 import {
   createGitHubPullRequestEvent,
   createGitHubPushEvent,
+  findLatestGitHubInstallationByUserWorkosId,
   findGitHubRepositoryByExternalId,
   listGitHubRepositoriesByUserId,
   listRecentGitHubPullRequestEventsByUserId,
@@ -13,6 +14,7 @@ import {
   upsertGitHubRepository,
   findGitHubRepositoryByIdForUser,
 } from '../repositories/github-repository'
+import { getConnectedIntegrationByProvider } from './integration-service'
 import {
   downloadGitHubRepositoryArchive,
   getGitHubInstallation,
@@ -110,6 +112,44 @@ export async function syncGitHubInstallation(input: {
 
 export async function listUserGitHubRepositories(userId: string) {
   return listGitHubRepositoriesByUserId(userId)
+}
+
+export async function listLiveUserGitHubRepositories(workosId: string) {
+  const connectedIntegration = await getConnectedIntegrationByProvider({
+    workosId,
+    provider: 'GITHUB',
+  })
+  const installationId =
+    connectedIntegration?.externalId ??
+    (await findLatestGitHubInstallationByUserWorkosId(workosId))
+      ?.githubInstallationId
+
+  if (!installationId) {
+    return []
+  }
+
+  await syncGitHubInstallation({
+    githubInstallationId: installationId,
+    connectedByWorkosId: workosId,
+  })
+
+  const repositories = await listGitHubInstallationRepositories(installationId)
+
+  return repositories
+    .filter(
+      (repository) =>
+        repository.id &&
+        repository.name &&
+        repository.full_name &&
+        repository.default_branch
+    )
+    .map((repository) => ({
+      githubRepositoryId: String(repository.id),
+      name: repository.name,
+      fullName: repository.full_name,
+      defaultBranch: repository.default_branch ?? 'main',
+    }))
+    .sort((left, right) => left.fullName.localeCompare(right.fullName))
 }
 
 export async function listRecentUserGitHubPullRequestEvents(userId: string) {

@@ -44,6 +44,21 @@ export async function findGitHubInstallationByExternalId(
   })
 }
 
+export async function findLatestGitHubInstallationByUserWorkosId(
+  workosId: string
+) {
+  return prisma.gitHubInstallation.findFirst({
+    where: {
+      connectedByUser: {
+        workosId,
+      },
+    },
+    orderBy: {
+      updatedAt: 'desc',
+    },
+  })
+}
+
 export async function listGitHubRepositoriesByUserId(userId: string) {
   return prisma.gitHubRepository.findMany({
     where: {

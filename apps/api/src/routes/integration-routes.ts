@@ -8,6 +8,7 @@ import {
   githubWebhookController,
   githubCallbackController,
   linearCallbackController,
+  listLiveGitHubRepositoriesController,
   listRecentGitHubPullRequestEventsController,
   listGitHubRepositoriesController,
   slackCallbackController,
@@ -23,6 +24,10 @@ integrationRoutes.get(
 integrationRoutes.get(
   '/integrations/github/repositories',
   listGitHubRepositoriesController
+)
+integrationRoutes.get(
+  '/integrations/github/live-repositories',
+  listLiveGitHubRepositoriesController
 )
 integrationRoutes.get(
   '/integrations/github/events',

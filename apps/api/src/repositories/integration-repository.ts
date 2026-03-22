@@ -8,6 +8,20 @@ export async function listUserIntegrations(userId: string) {
   })
 }
 
+export async function findUserIntegrationByProvider(input: {
+  userId: string
+  provider: IntegrationProvider
+}) {
+  return prisma.userIntegration.findUnique({
+    where: {
+      userId_provider: {
+        userId: input.userId,
+        provider: input.provider,
+      },
+    },
+  })
+}
+
 export async function upsertUserIntegration(input: {
   userId: string
   provider: IntegrationProvider

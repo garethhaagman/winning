@@ -5,6 +5,7 @@ import { AppError, successResponse } from '../lib/http'
 import { getAuthSession } from '../services/auth-service'
 import {
   getUserGitHubRepositoryArchive,
+  listLiveUserGitHubRepositories,
   listRecentUserGitHubPullRequestEvents,
   listUserGitHubRepositories,
   processGitHubPullRequestWebhook,
@@ -80,6 +81,16 @@ export async function listGitHubRepositoriesController(
       })),
     })
   )
+}
+
+export async function listLiveGitHubRepositoriesController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const repositories = await listLiveUserGitHubRepositories(user.id)
+
+  response.json(successResponse({ repositories }))
 }
 
 export async function listRecentGitHubPullRequestEventsController(

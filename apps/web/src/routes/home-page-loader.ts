@@ -1,5 +1,6 @@
 import {
   fetchAuthSession,
+  fetchLiveGitHubRepositories,
   fetchRecentGitHubPullRequestEvents,
 } from '../lib/api-client'
 
@@ -9,6 +10,10 @@ export async function homePageLoader() {
     session.authenticated && session.role === 'engineering' && session.integrations.github
       ? await fetchRecentGitHubPullRequestEvents()
       : []
+  const githubRepositories =
+    session.authenticated && session.role === 'engineering' && session.integrations.github
+      ? await fetchLiveGitHubRepositories()
+      : []
 
-  return { session, githubEvents }
+  return { session, githubEvents, githubRepositories }
 }

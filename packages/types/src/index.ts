@@ -72,6 +72,17 @@ export const GitHubPullRequestEventsSchema = z.object({
   events: z.array(GitHubPullRequestEventSummarySchema),
 })
 
+export const GitHubRepositorySummarySchema = z.object({
+  githubRepositoryId: z.string(),
+  name: z.string(),
+  fullName: z.string(),
+  defaultBranch: z.string(),
+})
+
+export const GitHubRepositoriesSchema = z.object({
+  repositories: z.array(GitHubRepositorySummarySchema),
+})
+
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
@@ -112,6 +123,8 @@ export const OnboardingStatusResponseSchema =
   ApiSuccessEnvelopeSchema(OnboardingStatusSchema)
 export const GitHubPullRequestEventsResponseSchema =
   ApiSuccessEnvelopeSchema(GitHubPullRequestEventsSchema)
+export const GitHubRepositoriesResponseSchema =
+  ApiSuccessEnvelopeSchema(GitHubRepositoriesSchema)
 
 export type ApiError = z.infer<typeof ApiErrorSchema>
 export type ApiSuccessEnvelope<T> = {
@@ -132,6 +145,10 @@ export type GitHubPullRequestEventSummary = z.infer<
 export type GitHubPullRequestEvents = z.infer<
   typeof GitHubPullRequestEventsSchema
 >
+export type GitHubRepositorySummary = z.infer<
+  typeof GitHubRepositorySummarySchema
+>
+export type GitHubRepositories = z.infer<typeof GitHubRepositoriesSchema>
 export type CsrfToken = z.infer<typeof CsrfTokenSchema>
 export type Logout = z.infer<typeof LogoutSchema>
 export type ApiHealth = z.infer<typeof ApiHealthSchema>
@@ -147,4 +164,7 @@ export type OnboardingStatusResponse = z.infer<
 >
 export type GitHubPullRequestEventsResponse = z.infer<
   typeof GitHubPullRequestEventsResponseSchema
+>
+export type GitHubRepositoriesResponse = z.infer<
+  typeof GitHubRepositoriesResponseSchema
 >

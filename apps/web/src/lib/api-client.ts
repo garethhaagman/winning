@@ -4,11 +4,13 @@ import {
   AuthSessionResponseSchema,
   CsrfTokenResponseSchema,
   GitHubPullRequestEventsResponseSchema,
+  GitHubRepositoriesResponseSchema,
   LogoutResponseSchema,
   OnboardingStatusResponseSchema,
   type AuthSession,
   type ApiHealth,
   type GitHubPullRequestEventSummary,
+  type GitHubRepositorySummary,
   type OnboardingStatus,
   type UserRole,
 } from '@winning/types'
@@ -78,6 +80,33 @@ export async function fetchRecentGitHubPullRequestEvents(): Promise<
   const parsed = GitHubPullRequestEventsResponseSchema.parse(body)
 
   return parsed.data.events
+}
+
+export async function fetchLiveGitHubRepositories(): Promise<
+  GitHubRepositorySummary[]
+> {
+  const response = await fetch(
+    `${apiUrl}/api/integrations/github/live-repositories`,
+    {
+      cache: 'no-store',
+      credentials: 'include',
+    }
+  )
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to load GitHub repositories')
+  }
+
+  const parsed = GitHubRepositoriesResponseSchema.parse(body)
+
+  return parsed.data.repositories
 }
 
 export async function logout(): Promise<string> {

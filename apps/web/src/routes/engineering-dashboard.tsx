@@ -1,10 +1,15 @@
-import type { AuthUser, GitHubPullRequestEventSummary } from '@winning/types'
+import type {
+  AuthUser,
+  GitHubPullRequestEventSummary,
+  GitHubRepositorySummary,
+} from '@winning/types'
 
 import { Panel } from '../components/ui/panel'
 
 type EngineeringDashboardProps = {
   user: AuthUser
   githubEvents: GitHubPullRequestEventSummary[]
+  githubRepositories: GitHubRepositorySummary[]
 }
 
 function formatTimestamp(value: string) {
@@ -19,6 +24,7 @@ function formatTimestamp(value: string) {
 export function EngineeringDashboard({
   user,
   githubEvents,
+  githubRepositories,
 }: EngineeringDashboardProps) {
   return (
     <section className="flex flex-1 flex-col py-space-page-y">
@@ -88,16 +94,28 @@ export function EngineeringDashboard({
           )}
         </Panel>
 
-        <Panel eyebrow="Monitor" title="Event intake">
-          <div className="space-y-space-sm text-sm">
-            <p>
-              GitHub pull request deliveries land on the API webhook and show up here
-              after they are persisted.
+        <Panel eyebrow="Repositories" title="Connected repositories">
+          {githubRepositories.length === 0 ? (
+            <p className="text-sm text-muted">
+              No repositories were returned from GitHub for this installation.
             </p>
-            <p className="text-muted">
-              Use this panel to confirm that PR activity is reaching the app.
-            </p>
-          </div>
+          ) : (
+            <div className="space-y-space-sm">
+              {githubRepositories.map((repository) => (
+                <div
+                  key={repository.githubRepositoryId}
+                  className="rounded-control border border-border bg-page px-space-md py-space-sm"
+                >
+                  <p className="text-sm font-medium text-foreground">
+                    {repository.fullName}
+                  </p>
+                  <p className="mt-space-2xs text-xs uppercase tracking-widest text-muted">
+                    default branch {repository.defaultBranch}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </Panel>
       </div>
     </section>
