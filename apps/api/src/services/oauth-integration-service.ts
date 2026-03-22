@@ -233,9 +233,9 @@ export async function connectLinearFromCallback(request: Request) {
   const tokenResponse = await fetch('https://api.linear.app/oauth/token', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
     },
-    body: JSON.stringify({
+    body: new URLSearchParams({
       client_id: env.linearClientId,
       client_secret: env.linearClientSecret,
       code,
