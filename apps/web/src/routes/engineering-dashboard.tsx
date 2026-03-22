@@ -32,7 +32,7 @@ export function EngineeringDashboard({
       </div>
 
       <div className="mt-space-xl grid gap-space-lg lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)]">
-        <Panel eyebrow="GitHub" title="Recent pull request events">
+        <Panel eyebrow="GitHub" title="Pull request history">
           {githubEvents.length === 0 ? (
             <p className="text-sm text-muted">
               No GitHub pull request events have been received yet.
@@ -46,7 +46,10 @@ export function EngineeringDashboard({
                 >
                   <div className="flex items-start justify-between gap-space-md">
                     <div>
-                      <p className="text-sm font-medium text-foreground">
+                      <p className="text-xs uppercase tracking-widest text-muted">
+                        Repository
+                      </p>
+                      <p className="mt-space-2xs text-sm font-medium text-foreground">
                         {event.repositoryFullName}
                       </p>
                       <p className="mt-space-2xs text-xs uppercase tracking-widest text-muted">

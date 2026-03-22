@@ -115,7 +115,6 @@ export async function listUserGitHubRepositories(userId: string) {
 export async function listRecentUserGitHubPullRequestEvents(userId: string) {
   const events = await listRecentGitHubPullRequestEventsByUserId({
     userId,
-    limit: 12,
   })
 
   return events.map((event) => ({
