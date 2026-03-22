@@ -4,8 +4,10 @@ import { env } from '../lib/env'
 import { AppError } from '../lib/http'
 import { getAuthSession } from '../services/auth-service'
 import {
+  connectLinearFromCallback,
   connectGitHubFromCallback,
   connectSlackFromCallback,
+  getLinearConnectUrl,
   getGitHubConnectUrl,
   getSlackConnectUrl,
 } from '../services/oauth-integration-service'
@@ -63,11 +65,36 @@ export async function connectSlackController(
   )
 }
 
+export async function connectLinearController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const returnTo =
+    typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
+
+  response.redirect(
+    getLinearConnectUrl({
+      workosId: user.id,
+      returnTo,
+    })
+  )
+}
+
 export async function slackCallbackController(
   request: Request,
   response: Response
 ) {
   const returnTo = await connectSlackFromCallback(request)
+
+  response.redirect(`${env.appUrl}${returnTo}`)
+}
+
+export async function linearCallbackController(
+  request: Request,
+  response: Response
+) {
+  const returnTo = await connectLinearFromCallback(request)
 
   response.redirect(`${env.appUrl}${returnTo}`)
 }

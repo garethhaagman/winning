@@ -121,6 +121,7 @@ export async function getAuthSession(request: Request): Promise<AuthSession> {
     integrations: {
       github: false,
       slack: false,
+      linear: false,
     },
   }
 

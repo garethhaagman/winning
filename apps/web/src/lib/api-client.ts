@@ -146,3 +146,7 @@ export function getGitHubConnectUrl(returnTo = '/') {
 export function getSlackConnectUrl(returnTo = '/') {
   return `${apiUrl}/api/integrations/slack/connect?returnTo=${encodeURIComponent(returnTo)}`
 }
+
+export function getLinearConnectUrl(returnTo = '/') {
+  return `${apiUrl}/api/integrations/linear/connect?returnTo=${encodeURIComponent(returnTo)}`
+}

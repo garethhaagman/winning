@@ -37,6 +37,12 @@ const EnvSchema = z.object({
     .string()
     .url()
     .default('http://localhost:3001/api/integrations/slack/callback'),
+  LINEAR_CLIENT_ID: z.string().optional(),
+  LINEAR_CLIENT_SECRET: z.string().optional(),
+  LINEAR_REDIRECT_URI: z
+    .string()
+    .url()
+    .default('http://localhost:3001/api/integrations/linear/callback'),
 })
 
 const parsed = EnvSchema.parse(process.env)
@@ -59,4 +65,7 @@ export const env = {
   slackClientId: parsed.SLACK_CLIENT_ID,
   slackClientSecret: parsed.SLACK_CLIENT_SECRET,
   slackRedirectUri: parsed.SLACK_REDIRECT_URI,
+  linearClientId: parsed.LINEAR_CLIENT_ID,
+  linearClientSecret: parsed.LINEAR_CLIENT_SECRET,
+  linearRedirectUri: parsed.LINEAR_REDIRECT_URI,
 }

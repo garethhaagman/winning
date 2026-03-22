@@ -13,6 +13,7 @@ function emptyIntegrations() {
   return {
     github: false,
     slack: false,
+    linear: false,
   }
 }
 
@@ -30,6 +31,7 @@ export async function getUserIntegrationStatusByWorkOsId(
   return {
     github: integrations.some((integration) => integration.provider === 'GITHUB'),
     slack: integrations.some((integration) => integration.provider === 'SLACK'),
+    linear: integrations.some((integration) => integration.provider === 'LINEAR'),
   }
 }
 

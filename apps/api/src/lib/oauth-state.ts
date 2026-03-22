@@ -4,7 +4,7 @@ import { env } from './env'
 import { AppError } from './http'
 
 type IntegrationState = {
-  provider: 'github' | 'slack'
+  provider: 'github' | 'slack' | 'linear'
   returnTo: string
   workosId: string
 }

@@ -164,6 +164,108 @@ for (const authPath of [
 
 registry.registerPath({
   method: 'get',
+  path: '/integrations/github/connect',
+  tags: ['Integrations'],
+  summary: 'Start GitHub app installation',
+  request: {
+    query: z.object({
+      returnTo: z.string().optional(),
+    }),
+  },
+  responses: {
+    302: {
+      description: 'Redirects to GitHub',
+    },
+  },
+})
+
+registry.registerPath({
+  method: 'get',
+  path: '/integrations/github/callback',
+  tags: ['Integrations'],
+  summary: 'Handle GitHub app install callback',
+  responses: {
+    302: {
+      description: 'Redirects back to the app',
+    },
+  },
+})
+
+for (const integrationPath of [
+  {
+    path: '/integrations/slack/connect',
+    summary: 'Start Slack OAuth',
+  },
+  {
+    path: '/integrations/linear/connect',
+    summary: 'Start Linear OAuth',
+  },
+] as const) {
+  registry.registerPath({
+    method: 'get',
+    path: integrationPath.path,
+    tags: ['Integrations'],
+    summary: integrationPath.summary,
+    request: {
+      query: z.object({
+        returnTo: z.string().optional(),
+      }),
+    },
+    responses: {
+      302: {
+        description: 'Redirects to the provider',
+      },
+      400: {
+        description: 'Provider configuration error',
+        content: {
+          'application/json': {
+            schema: ApiErrorEnvelope,
+          },
+        },
+      },
+    },
+  })
+}
+
+for (const callbackPath of [
+  {
+    path: '/integrations/slack/callback',
+    summary: 'Handle Slack OAuth callback',
+  },
+  {
+    path: '/integrations/linear/callback',
+    summary: 'Handle Linear OAuth callback',
+  },
+] as const) {
+  registry.registerPath({
+    method: 'get',
+    path: callbackPath.path,
+    tags: ['Integrations'],
+    summary: callbackPath.summary,
+    request: {
+      query: z.object({
+        code: z.string(),
+        state: z.string(),
+      }),
+    },
+    responses: {
+      302: {
+        description: 'Redirects back to the app',
+      },
+      400: {
+        description: 'OAuth callback failed',
+        content: {
+          'application/json': {
+            schema: ApiErrorEnvelope,
+          },
+        },
+      },
+    },
+  })
+}
+
+registry.registerPath({
+  method: 'get',
   path: '/auth/callback',
   tags: ['Auth'],
   summary: 'Handle WorkOS callback',
@@ -262,6 +364,7 @@ const openApiDocument = generator.generateDocument({
     { name: 'Health' },
     { name: 'Auth' },
     { name: 'Settings' },
+    { name: 'Integrations' },
   ],
 })
 

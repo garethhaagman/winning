@@ -98,6 +98,35 @@ export function getSlackConnectUrl(input: {
   return `https://slack.com/oauth/v2/authorize?${params.toString()}`
 }
 
+export function getLinearConnectUrl(input: {
+  workosId: string
+  returnTo?: string | null
+}) {
+  if (!env.linearClientId || !env.linearRedirectUri) {
+    throw new AppError(
+      'linear_not_configured',
+      'Linear integration is not configured',
+      503
+    )
+  }
+
+  const state = encodeIntegrationState({
+    provider: 'linear',
+    returnTo: normalizeReturnTo(input.returnTo),
+    workosId: input.workosId,
+  })
+
+  const params = new URLSearchParams({
+    client_id: env.linearClientId,
+    redirect_uri: env.linearRedirectUri,
+    response_type: 'code',
+    scope: 'read',
+    state,
+  })
+
+  return `https://linear.app/oauth/authorize?${params.toString()}`
+}
+
 export async function connectSlackFromCallback(request: Request) {
   if (!env.slackClientId || !env.slackClientSecret || !env.slackRedirectUri) {
     throw new AppError(
@@ -164,6 +193,136 @@ export async function connectSlackFromCallback(request: Request) {
       enterpriseId: payload.enterprise?.id ?? null,
       enterpriseName: payload.enterprise?.name ?? null,
       botToken: payload.access_token,
+    },
+  })
+
+  return state.returnTo
+}
+
+export async function connectLinearFromCallback(request: Request) {
+  if (
+    !env.linearClientId ||
+    !env.linearClientSecret ||
+    !env.linearRedirectUri
+  ) {
+    throw new AppError(
+      'linear_not_configured',
+      'Linear integration is not configured',
+      503
+    )
+  }
+
+  const stateParam =
+    typeof request.query.state === 'string' ? request.query.state : ''
+  const code = typeof request.query.code === 'string' ? request.query.code : ''
+
+  if (!stateParam || !code) {
+    throw new AppError(
+      'invalid_linear_callback',
+      'Linear callback is missing required parameters',
+      400
+    )
+  }
+
+  const state = decodeIntegrationState(stateParam)
+
+  if (state.provider !== 'linear') {
+    throw new AppError('invalid_state', 'Invalid Linear callback state', 400)
+  }
+
+  const tokenResponse = await fetch('https://api.linear.app/oauth/token', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      client_id: env.linearClientId,
+      client_secret: env.linearClientSecret,
+      code,
+      redirect_uri: env.linearRedirectUri,
+      grant_type: 'authorization_code',
+    }),
+  })
+
+  const tokenPayload = (await tokenResponse.json()) as {
+    access_token?: string
+    token_type?: string
+    scope?: string
+    error?: string
+  }
+
+  if (!tokenResponse.ok || !tokenPayload.access_token) {
+    throw new AppError(
+      'linear_oauth_failed',
+      tokenPayload.error ?? 'Linear OAuth exchange failed',
+      400
+    )
+  }
+
+  const viewerResponse = await fetch('https://api.linear.app/graphql', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `${tokenPayload.token_type ?? 'Bearer'} ${tokenPayload.access_token}`,
+    },
+    body: JSON.stringify({
+      query: `
+        query LegendaryLinearViewer {
+          viewer {
+            id
+            name
+            email
+            organization {
+              id
+              name
+              urlKey
+            }
+          }
+        }
+      `,
+    }),
+  })
+
+  const viewerPayload = (await viewerResponse.json()) as {
+    data?: {
+      viewer?: {
+        id?: string
+        name?: string | null
+        email?: string | null
+        organization?: {
+          id?: string
+          name?: string | null
+          urlKey?: string | null
+        } | null
+      }
+    }
+    errors?: Array<{ message?: string }>
+  }
+
+  if (!viewerResponse.ok || !viewerPayload.data?.viewer) {
+    throw new AppError(
+      'linear_profile_failed',
+      viewerPayload.errors?.[0]?.message ??
+        'Unable to load Linear workspace details',
+      400
+    )
+  }
+
+  const viewer = viewerPayload.data.viewer
+
+  await connectIntegration({
+    workosId: state.workosId,
+    provider: 'LINEAR',
+    externalId: viewer.organization?.id ?? viewer.id ?? null,
+    metadata: {
+      viewerId: viewer.id ?? null,
+      viewerName: viewer.name ?? null,
+      viewerEmail: viewer.email ?? null,
+      organizationId: viewer.organization?.id ?? null,
+      organizationName: viewer.organization?.name ?? null,
+      organizationUrlKey: viewer.organization?.urlKey ?? null,
+      accessToken: tokenPayload.access_token,
+      scope: tokenPayload.scope ?? null,
     },
   })
 

@@ -14,6 +14,7 @@ describe('HomePage', () => {
           integrations: {
             github: false,
             slack: false,
+            linear: false,
           },
         }}
       />

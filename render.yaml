@@ -112,6 +112,12 @@ services:
         sync: false
       - key: SLACK_REDIRECT_URI
         value: https://legendary-web.onrender.com/api/integrations/slack/callback
+      - key: LINEAR_CLIENT_ID
+        sync: false
+      - key: LINEAR_CLIENT_SECRET
+        sync: false
+      - key: LINEAR_REDIRECT_URI
+        value: https://legendary-api.onrender.com/api/integrations/linear/callback
 
   - type: web
     name: legendary-web

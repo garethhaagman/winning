@@ -38,7 +38,7 @@ export const AuthUserSchema = z.object({
 
 export const UserRoleSchema = z.enum(['sales', 'engineering'])
 
-export const IntegrationProviderSchema = z.enum(['github', 'slack'])
+export const IntegrationProviderSchema = z.enum(['github', 'slack', 'linear'])
 
 export const IntegrationConnectionSchema = z.object({
   provider: IntegrationProviderSchema,
@@ -48,6 +48,7 @@ export const IntegrationConnectionSchema = z.object({
 export const IntegrationStatusSchema = z.object({
   github: z.boolean(),
   slack: z.boolean(),
+  linear: z.boolean(),
 })
 
 export const AuthSessionSchema = z.object({

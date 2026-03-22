@@ -14,6 +14,7 @@ import { RoleCard } from '../components/ui/role-card'
 import { Stepper } from '../components/ui/stepper'
 import {
   getGitHubConnectUrl,
+  getLinearConnectUrl,
   getSlackConnectUrl,
   updateRole,
 } from '../lib/api-client'
@@ -150,6 +151,11 @@ export function RoleSelectionOverlay({ session }: RoleSelectionOverlayProps) {
       return
     }
 
+    if (id === 'linear') {
+      window.location.href = getLinearConnectUrl('/')
+      return
+    }
+
     setConnectedIntegrations((prev) => new Set(prev).add(id))
   }
 
@@ -220,6 +226,7 @@ export function RoleSelectionOverlay({ session }: RoleSelectionOverlayProps) {
   const persistedConnectedIntegrations = new Set<string>([
     ...(session.integrations.github ? ['github'] : []),
     ...(session.integrations.slack ? ['slack'] : []),
+    ...(session.integrations.linear ? ['linear'] : []),
   ])
   const integration = integrations[currentStep]
   const isConnected =
