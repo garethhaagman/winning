@@ -102,7 +102,7 @@ export function getSlackConnectUrl(input: {
 
   const params = new URLSearchParams({
     client_id: env.slackClientId,
-    scope: 'chat:write',
+    scope: 'chat:write,conversations:read',
     redirect_uri: env.slackRedirectUri,
     state,
   })

@@ -1,15 +1,16 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
 
-import { RouteErrorState } from '../components/ui/route-error-state'
+import { ErrorState } from '../components/ui/route-error-state'
 
 export function ErrorPage() {
   const error = useRouteError()
 
-  const message = isRouteErrorResponse(error)
-    ? error.statusText
-    : error instanceof Error
-      ? error.message
-      : 'Unexpected routing error'
+  if (isRouteErrorResponse(error)) {
+    return <ErrorState code={error.status} message={error.statusText} />
+  }
 
-  return <RouteErrorState message={message} />
+  const message =
+    error instanceof Error ? error.message : 'An unexpected error occurred'
+
+  return <ErrorState code={500} message={message} />
 }

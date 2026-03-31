@@ -1,4 +1,4 @@
-import Redis from 'ioredis'
+import Redis, { type RedisOptions } from 'ioredis'
 
 import { env } from './env'
 
@@ -6,8 +6,14 @@ declare global {
   var redis: Redis | undefined
 }
 
-export const redis =
-  globalThis.redis ?? new Redis(env.redisUrl, { lazyConnect: true })
+export function createRedisConnection(options: RedisOptions = {}) {
+  return new Redis(env.redisUrl, {
+    lazyConnect: true,
+    ...options,
+  })
+}
+
+export const redis = globalThis.redis ?? createRedisConnection()
 
 if (env.nodeEnv !== 'production') {
   globalThis.redis = redis

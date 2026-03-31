@@ -3,9 +3,10 @@ import type { Request, Response } from 'express'
 import { env } from '../lib/env'
 import { successResponse } from '../lib/http'
 import { logger } from '../lib/logger'
-import { generateCsrfToken } from '../lib/workos'
+import { generateCsrfToken, isMockAuthEnabled } from '../lib/workos'
 import {
   authenticateWithCode,
+  createMockAuthentication,
   getAuthorizationUrl,
   getAuthSession,
   getAuthSessionCookieOptions,
@@ -36,6 +37,12 @@ export function getCsrfTokenController(request: Request, response: Response) {
 export function loginController(request: Request, response: Response) {
   const returnTo =
     typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
+
+  if (isMockAuthEnabled()) {
+    void handleMockAuth(response, returnTo)
+    return
+  }
+
   const authorizationUrl = getAuthorizationUrl({
     returnTo,
     screenHint: 'sign-in',
@@ -47,6 +54,12 @@ export function loginController(request: Request, response: Response) {
 export function signUpController(request: Request, response: Response) {
   const returnTo =
     typeof request.query.returnTo === 'string' ? request.query.returnTo : '/'
+
+  if (isMockAuthEnabled()) {
+    void handleMockAuth(response, returnTo)
+    return
+  }
+
   const authorizationUrl = getAuthorizationUrl({
     returnTo,
     screenHint: 'sign-up',
@@ -89,4 +102,22 @@ export async function logoutController(request: Request, response: Response) {
       logoutUrl,
     })
   )
+}
+
+async function handleMockAuth(response: Response, returnTo: string) {
+  try {
+    const authentication = await createMockAuthentication(returnTo)
+
+    await syncUserOnLogin(authentication.user)
+
+    response.cookie(
+      getSessionCookieName(),
+      authentication.sealedSession,
+      getAuthSessionCookieOptions()
+    )
+    response.redirect(`${env.appUrl}${authentication.returnTo}`)
+  } catch (error) {
+    logger.error({ err: error }, 'Mock auth login failed')
+    response.redirect(env.appUrl)
+  }
 }

@@ -1,14 +1,19 @@
+import { ChangeCategorySchema } from '@winning/types'
+import { Prisma } from '@prisma/client'
+import { z } from 'zod'
+
 import { AppError } from '../lib/http'
+import { logger } from '../lib/logger'
 import { findUserByWorkosId } from '../repositories/user-repository'
 import {
-  createGitHubPullRequestEvent,
+  createGitHubPullRequestWebhookEvent,
   createGitHubPushEvent,
   findLatestGitHubInstallationByUserWorkosId,
   findGitHubRepositoryByExternalId,
   listGitHubRepositoriesByUserId,
+  listRecentGitHubPullRequestAnalysesByUserId,
   listRecentGitHubPullRequestEventsByUserId,
   markGitHubPushEventProcessed,
-  markGitHubPullRequestEventProcessed,
   updateGitHubRepositoryLastMainProcessedSha,
   upsertGitHubInstallation,
   upsertGitHubRepository,
@@ -20,6 +25,33 @@ import {
   getGitHubInstallation,
   listGitHubInstallationRepositories,
 } from './github-app-service'
+import { enqueueGitHubPullRequestWebhookEvent } from './github-pr-event-queue'
+
+const EvidenceSchema = z.array(z.string())
+
+function sanitizeAnalysisCategory(value: unknown) {
+  const parsed = ChangeCategorySchema.safeParse(value)
+
+  if (parsed.success) {
+    return parsed.data
+  }
+
+  logger.warn({ value }, 'Invalid pull request analysis category stored')
+
+  return 'OTHER' as const
+}
+
+function sanitizeAnalysisEvidence(value: unknown) {
+  const parsed = EvidenceSchema.safeParse(value)
+
+  if (parsed.success) {
+    return parsed.data
+  }
+
+  logger.warn({ value }, 'Invalid pull request analysis evidence stored')
+
+  return []
+}
 
 type GitHubPushWebhookPayload = {
   installation?: {
@@ -175,6 +207,24 @@ export async function listRecentUserGitHubPullRequestEvents(userId: string) {
   }))
 }
 
+export async function listRecentUserGitHubPullRequestAnalyses(userId: string) {
+  const analyses = await listRecentGitHubPullRequestAnalysesByUserId({
+    userId,
+  })
+
+  return analyses.map((analysis) => ({
+    githubPullRequestId: analysis.githubPullRequestId,
+    repositoryFullName: analysis.repository.fullName,
+    category: sanitizeAnalysisCategory(analysis.category),
+    title: analysis.title,
+    summary: analysis.summary,
+    customerImpact: analysis.customerImpact,
+    confidence: analysis.confidence,
+    evidence: sanitizeAnalysisEvidence(analysis.evidence),
+    analyzedAt: analysis.analyzedAt.toISOString(),
+  }))
+}
+
 export async function getUserGitHubRepositoryArchive(input: {
   repositoryId: string
   userId: string
@@ -308,44 +358,30 @@ export async function processGitHubPullRequestWebhook(input: {
     }
   }
 
-  const result = await createGitHubPullRequestEvent({
+  const result = await createGitHubPullRequestWebhookEvent({
     repositoryId: repository.id,
     deliveryId: input.deliveryId,
+    githubRepositoryId: repository.githubRepositoryId,
     githubPullRequestId: String(pullRequest.id),
     action: input.payload.action ?? 'unknown',
-    number: pullRequest.number,
-    title: pullRequest.title ?? 'Untitled pull request',
-    url: pullRequest.html_url ?? `https://github.com/${repository.fullName}/pull/${pullRequest.number}`,
-    state: pullRequest.state ?? 'open',
-    isMerged: pullRequest.merged ?? false,
-    baseBranch: pullRequest.base?.ref ?? repository.defaultBranch,
-    headBranch: pullRequest.head?.ref ?? '',
-    authorLogin: pullRequest.user?.login ?? null,
-    createdAtGitHub: pullRequest.created_at
-      ? new Date(pullRequest.created_at)
-      : null,
-    updatedAtGitHub: pullRequest.updated_at
-      ? new Date(pullRequest.updated_at)
-      : null,
-    closedAtGitHub: pullRequest.closed_at
-      ? new Date(pullRequest.closed_at)
-      : null,
-    mergedAtGitHub: pullRequest.merged_at
-      ? new Date(pullRequest.merged_at)
-      : null,
+    payload: input.payload as Prisma.InputJsonValue,
   })
 
-  if (!result.event || !result.created) {
-    return {
-      processed: false,
-      reason: 'duplicate_delivery',
-    }
+  if (!result.event) {
+    throw new AppError(
+      'github_webhook_not_persisted',
+      'GitHub webhook event could not be persisted',
+      500
+    )
   }
 
-  await markGitHubPullRequestEventProcessed(result.event.id)
+  await enqueueGitHubPullRequestWebhookEvent({
+    eventId: result.event.id,
+    repositoryId: repository.id,
+  })
 
   return {
     processed: true,
-    reason: 'pull_request_recorded',
+    reason: result.created ? 'pull_request_enqueued' : 'duplicate_delivery',
   }
 }

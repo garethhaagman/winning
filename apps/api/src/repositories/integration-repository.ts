@@ -55,3 +55,21 @@ export async function deleteUserIntegrations(userId: string) {
     where: { userId },
   })
 }
+
+export async function updateUserIntegrationMetadata(input: {
+  userId: string
+  provider: IntegrationProvider
+  metadata: Prisma.InputJsonValue | null
+}) {
+  return prisma.userIntegration.update({
+    where: {
+      userId_provider: {
+        userId: input.userId,
+        provider: input.provider,
+      },
+    },
+    data: {
+      metadata: input.metadata ?? Prisma.JsonNull,
+    },
+  })
+}

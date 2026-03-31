@@ -9,9 +9,13 @@ import {
   githubCallbackController,
   linearCallbackController,
   listLiveGitHubRepositoriesController,
+  listRecentGitHubPullRequestAnalysesController,
   listRecentGitHubPullRequestEventsController,
   listGitHubRepositoriesController,
+  listSlackChannelsController,
   slackCallbackController,
+  updateSlackChannelController,
+  updateSlackChannelMiddleware,
 } from '../controllers/integration-controller'
 
 export const integrationRoutes = Router()
@@ -34,12 +38,22 @@ integrationRoutes.get(
   listRecentGitHubPullRequestEventsController
 )
 integrationRoutes.get(
+  '/integrations/github/analyses',
+  listRecentGitHubPullRequestAnalysesController
+)
+integrationRoutes.get(
   '/integrations/github/repositories/:repositoryId/archive',
   downloadGitHubRepositoryArchiveController
 )
 integrationRoutes.post('/integrations/github/webhook', githubWebhookController)
 integrationRoutes.get('/integrations/slack/connect', connectSlackController)
 integrationRoutes.get('/integrations/slack/callback', slackCallbackController)
+integrationRoutes.get('/integrations/slack/channels', listSlackChannelsController)
+integrationRoutes.patch(
+  '/integrations/slack/channel',
+  ...updateSlackChannelMiddleware,
+  updateSlackChannelController
+)
 integrationRoutes.get('/integrations/linear/connect', connectLinearController)
 integrationRoutes.get(
   '/integrations/linear/callback',

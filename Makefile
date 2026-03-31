@@ -1,6 +1,6 @@
 SHELL := /bin/zsh
 
-.PHONY: install dev build test lint format up rebuild down restart logs tui storybook build-storybook db-generate db-migrate db-push
+.PHONY: install dev build test lint format up rebuild down restart logs tui storybook build-storybook db-generate db-migrate db-push nuke
 
 install:
 	bun install
@@ -52,3 +52,6 @@ db-migrate:
 
 db-push:
 	bun run db:push
+
+nuke:
+	docker compose exec postgres psql -U winning -d winning -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"

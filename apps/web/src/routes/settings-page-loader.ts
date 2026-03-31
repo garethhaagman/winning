@@ -1,6 +1,6 @@
 import { redirect } from 'react-router-dom'
 
-import { fetchAuthSession } from '../lib/api-client'
+import { fetchAuthSession, fetchSlackChannels } from '../lib/api-client'
 
 export async function settingsPageLoader() {
   const session = await fetchAuthSession()
@@ -9,5 +9,10 @@ export async function settingsPageLoader() {
     return redirect('/')
   }
 
-  return { session }
+  const slack =
+    session.integrations.slack
+      ? await fetchSlackChannels()
+      : { channels: [], selectedChannelId: null }
+
+  return { session, slack }
 }

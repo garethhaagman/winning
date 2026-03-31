@@ -55,7 +55,12 @@ services:
       sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api db:push && bun run --cwd apps/api dev"
     environment:
       HUSKY: 0
+      NODE_ENV: development
       PORT: 3001
+      APP_URL: http://localhost:5173
+      API_URL: http://localhost:3001
+      WORKOS_REDIRECT_URI: http://localhost:3001/api/auth/callback
+      WORKOS_LOGOUT_REDIRECT_URI: http://localhost:5173
       DATABASE_URL: postgresql://winning:winning@postgres:5432/winning?schema=public
       REDIS_URL: redis://redis:6379
       MINIO_ENDPOINT: localhost

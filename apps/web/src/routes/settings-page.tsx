@@ -2,9 +2,9 @@ import { CaretDown, Check } from '@phosphor-icons/react'
 import { type ChangeEvent, useState } from 'react'
 import { useLoaderData } from 'react-router-dom'
 
-import type { UserRole } from '@winning/types'
+import type { SlackChannel, UserRole } from '@winning/types'
 import { Button } from '../components/ui/button'
-import { updateRole } from '../lib/api-client'
+import { updateRole, updateSlackChannel } from '../lib/api-client'
 import { settingsPageLoader } from './settings-page-loader'
 
 const integrationItems = [
@@ -14,23 +14,42 @@ const integrationItems = [
 ] as const
 
 export function SettingsPage() {
-  const { session } = useLoaderData() as Exclude<
+  const { session, slack } = useLoaderData() as Exclude<
     Awaited<ReturnType<typeof settingsPageLoader>>,
     Response
   >
 
+  const [savedRoleValue, setSavedRoleValue] = useState<UserRole | null>(
+    session.role
+  )
   const [role, setRole] = useState<UserRole | null>(session.role)
   const [isSaving, setIsSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [savedSlackChannelId, setSavedSlackChannelId] = useState<string | null>(
+    slack.selectedChannelId
+  )
+  const [selectedSlackChannelId, setSelectedSlackChannelId] = useState<
+    string | null
+  >(slack.selectedChannelId)
+  const [isSavingSlackChannel, setIsSavingSlackChannel] = useState(false)
+  const [slackSaved, setSlackSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const hasChanged = role !== session.role
+  const hasChanged = role !== savedRoleValue
 
   function handleRoleChange(event: ChangeEvent<HTMLSelectElement>) {
     const value = event.target.value
 
     setRole(value === '' ? null : (value as UserRole))
     setSaved(false)
+    setError(null)
+  }
+
+  function handleSlackChannelChange(event: ChangeEvent<HTMLSelectElement>) {
+    const value = event.target.value
+
+    setSelectedSlackChannelId(value === '' ? null : value)
+    setSlackSaved(false)
     setError(null)
   }
 
@@ -43,13 +62,36 @@ export function SettingsPage() {
 
     try {
       await updateRole(role)
-      session.role = role
+      setSavedRoleValue(role)
       setSaved(true)
     } catch (err) {
-      setRole(session.role)
+      setRole(savedRoleValue)
       setError(err instanceof Error ? err.message : 'Failed to update role')
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  async function handleSaveSlackChannel() {
+    if (!selectedSlackChannelId) return
+
+    setIsSavingSlackChannel(true)
+    setSlackSaved(false)
+    setError(null)
+
+    try {
+      const updatedChannelId = await updateSlackChannel(selectedSlackChannelId)
+
+      setSavedSlackChannelId(updatedChannelId)
+      setSelectedSlackChannelId(updatedChannelId)
+      setSlackSaved(true)
+    } catch (err) {
+      setSelectedSlackChannelId(savedSlackChannelId)
+      setError(
+        err instanceof Error ? err.message : 'Failed to update Slack channel'
+      )
+    } finally {
+      setIsSavingSlackChannel(false)
     }
   }
 
@@ -150,6 +192,56 @@ export function SettingsPage() {
           })}
         </div>
       </div>
+
+      {session.integrations.slack && (
+        <div className="mt-space-xl max-w-md rounded-panel border border-border bg-surface p-space-lg shadow-surface">
+          <h2 className="text-sm font-medium text-foreground">
+            Slack delivery channel
+          </h2>
+          <p className="mt-space-2xs text-xs text-muted">
+            Choose where merged pull request summaries should be posted.
+          </p>
+
+          <div className="relative mt-space-sm">
+            <select
+              id="slack-channel-select"
+              value={selectedSlackChannelId ?? ''}
+              onChange={handleSlackChannelChange}
+              disabled={isSavingSlackChannel}
+              className="w-full appearance-none rounded-control border border-border bg-surface py-space-control-y pl-space-control-x pr-space-xl text-sm text-foreground transition focus:outline-none focus:ring-2 focus:ring-accent/40 disabled:opacity-50"
+            >
+              <option value="">Select a Slack channel</option>
+              {slack.channels.map((channel: SlackChannel) => (
+                <option key={channel.id} value={channel.id}>
+                  #{channel.name}
+                </option>
+              ))}
+            </select>
+            <CaretDown
+              size={16}
+              className="pointer-events-none absolute right-space-sm top-1/2 -translate-y-1/2 text-muted"
+            />
+          </div>
+
+          <div className="mt-space-md">
+            <Button
+              disabled={!selectedSlackChannelId || isSavingSlackChannel}
+              onClick={handleSaveSlackChannel}
+              variant="primary"
+              size="sm"
+            >
+              {isSavingSlackChannel ? 'Saving...' : 'Save Slack channel'}
+            </Button>
+          </div>
+
+          {slackSaved && (
+            <p className="mt-space-sm flex items-center gap-space-xs text-sm text-accent">
+              <Check size={16} weight="bold" />
+              Slack channel updated
+            </p>
+          )}
+        </div>
+      )}
     </section>
   )
 }

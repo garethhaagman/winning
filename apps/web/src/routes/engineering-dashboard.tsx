@@ -1,6 +1,6 @@
 import type {
   AuthUser,
-  GitHubPullRequestEventSummary,
+  GitHubPullRequestAnalysis,
   GitHubRepositorySummary,
 } from '@winning/types'
 
@@ -8,7 +8,7 @@ import { Panel } from '../components/ui/panel'
 
 type EngineeringDashboardProps = {
   user: AuthUser
-  githubEvents: GitHubPullRequestEventSummary[]
+  githubAnalyses: GitHubPullRequestAnalysis[]
   githubRepositories: GitHubRepositorySummary[]
 }
 
@@ -23,7 +23,7 @@ function formatTimestamp(value: string) {
 
 export function EngineeringDashboard({
   user,
-  githubEvents,
+  githubAnalyses,
   githubRepositories,
 }: EngineeringDashboardProps) {
   return (
@@ -38,16 +38,16 @@ export function EngineeringDashboard({
       </div>
 
       <div className="mt-space-xl grid gap-space-lg lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.9fr)]">
-        <Panel eyebrow="GitHub" title="Pull request history">
-          {githubEvents.length === 0 ? (
+        <Panel eyebrow="GitHub" title="Pull request summaries">
+          {githubAnalyses.length === 0 ? (
             <p className="text-sm text-muted">
-              No GitHub pull request events have been received yet.
+              No GitHub pull request summaries have been generated yet.
             </p>
           ) : (
             <div className="space-y-space-sm">
-              {githubEvents.map((event) => (
+              {githubAnalyses.map((analysis) => (
                 <div
-                  key={event.id}
+                  key={analysis.githubPullRequestId}
                   className="rounded-control border border-border bg-page px-space-md py-space-sm"
                 >
                   <div className="flex items-start justify-between gap-space-md">
@@ -56,38 +56,27 @@ export function EngineeringDashboard({
                         Repository
                       </p>
                       <p className="mt-space-2xs text-sm font-medium text-foreground">
-                        {event.repositoryFullName}
+                        {analysis.repositoryFullName}
                       </p>
-                      <p className="mt-space-2xs text-xs uppercase tracking-widest text-muted">
-                        {event.action} #{event.number}
-                      </p>
+                      <div className="mt-space-2xs flex items-center gap-space-xs">
+                        <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs text-xs font-medium text-foreground">
+                          {analysis.category}
+                        </span>
+                      </div>
                     </div>
                     <p className="text-xs text-muted">
-                      {event.updatedAt ? formatTimestamp(event.updatedAt) : 'Pending'}
+                      {formatTimestamp(analysis.analyzedAt)}
                     </p>
                   </div>
                   <p className="mt-space-sm text-sm text-foreground">
-                    <a href={event.url} target="_blank" rel="noreferrer">
-                      {event.title}
-                    </a>
+                    {analysis.title}
                   </p>
-                  <div className="mt-space-sm flex flex-wrap items-center gap-space-xs text-sm text-secondary">
-                    <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
-                      {event.baseBranch}
-                    </span>
-                    <span>from</span>
-                    <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
-                      {event.headBranch}
-                    </span>
-                    <span className="text-muted">
-                      {event.authorLogin ? `by ${event.authorLogin}` : ''}
-                    </span>
-                    {event.isMerged ? (
-                      <span className="rounded-pill border border-border bg-surface-alt px-space-xs py-space-2xs font-medium text-foreground">
-                        merged
-                      </span>
-                    ) : null}
-                  </div>
+                  <p className="mt-space-sm text-sm text-secondary">
+                    {analysis.summary}
+                  </p>
+                  <p className="mt-space-sm text-sm text-foreground">
+                    {analysis.customerImpact}
+                  </p>
                 </div>
               ))}
             </div>

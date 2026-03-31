@@ -18,6 +18,13 @@ enum IntegrationProvider {
   LINEAR
 }
 
+enum GitHubPullRequestWebhookEventStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
 model User {
   id                  String    @id @default(cuid())
   workosId            String    @unique
@@ -72,9 +79,11 @@ model GitHubRepository {
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
-  installation GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  pushEvents    GitHubPushEvent[]
-  pullRequestEvents GitHubPullRequestEvent[]
+  installation        GitHubInstallation       @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  pushEvents          GitHubPushEvent[]
+  pullRequestEvents   GitHubPullRequestEvent[]
+  pullRequestAnalyses GitHubPullRequestAnalysis[]
+  pullRequestWebhookEvents GitHubPullRequestWebhookEvent[]
 
   @@index([installationId])
 }
@@ -120,4 +129,51 @@ model GitHubPullRequestEvent {
 
   @@index([repositoryId, updatedAtGitHub])
   @@index([repositoryId, number])
+}
+
+model GitHubPullRequestAnalysis {
+  id                  String   @id @default(cuid())
+  githubPullRequestId String   @unique
+  repositoryId        String
+  sourceEventId       String?
+  category            String
+  title               String
+  summary             String
+  customerImpact      String
+  confidence          Float
+  evidence            Json
+  modelProvider       String
+  modelName           String
+  analyzedAt          DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  repository GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, analyzedAt])
+}
+
+model GitHubPullRequestWebhookEvent {
+  id                  String                           @id @default(cuid())
+  deliveryId          String                           @unique
+  repositoryId        String
+  githubRepositoryId  String
+  githubPullRequestId String
+  action              String
+  status              GitHubPullRequestWebhookEventStatus @default(PENDING)
+  payload             Json
+  attemptCount        Int                              @default(0)
+  receivedAt          DateTime                         @default(now())
+  processingStartedAt DateTime?
+  processedAt         DateTime?
+  lastErrorCode       String?
+  lastErrorMessage    String?
+  createdAt           DateTime                         @default(now())
+  updatedAt           DateTime                         @updatedAt
+
+  repository GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([status, receivedAt])
+  @@index([repositoryId, receivedAt])
+  @@index([githubPullRequestId, receivedAt])
 }

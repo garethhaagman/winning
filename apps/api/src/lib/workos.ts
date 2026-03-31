@@ -18,6 +18,10 @@ export function isWorkOsConfigured() {
   )
 }
 
+export function isMockAuthEnabled() {
+  return env.nodeEnv !== 'production'
+}
+
 export function createWorkOsClient() {
   if (!env.workosApiKey || !env.workosClientId) {
     throw new Error('WorkOS is not configured')

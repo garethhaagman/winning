@@ -1,5 +1,5 @@
 import type {
-  GitHubPullRequestEventSummary,
+  GitHubPullRequestAnalysis,
   GitHubRepositorySummary,
 } from '@winning/types'
 import { UserCircle } from '@phosphor-icons/react'
@@ -14,13 +14,13 @@ import { SalesDashboard } from './sales-dashboard'
 
 type HomePageViewProps = {
   session: AuthSession
-  githubEvents: GitHubPullRequestEventSummary[]
+  githubAnalyses: GitHubPullRequestAnalysis[]
   githubRepositories: GitHubRepositorySummary[]
 }
 
 export function HomePageView({
   session,
-  githubEvents,
+  githubAnalyses,
   githubRepositories,
 }: HomePageViewProps) {
   const user = session.authenticated ? session.user : null
@@ -34,7 +34,7 @@ export function HomePageView({
       return (
         <EngineeringDashboard
           user={user}
-          githubEvents={githubEvents}
+          githubAnalyses={githubAnalyses}
           githubRepositories={githubRepositories}
         />
       )
@@ -67,7 +67,8 @@ export function HomePageView({
 }
 
 export function HomePage() {
-  const { session, githubEvents, githubRepositories } = useLoaderData() as Exclude<
+  const { session, githubAnalyses, githubRepositories } =
+    useLoaderData() as Exclude<
     Awaited<ReturnType<typeof homePageLoader>>,
     Response
   >
@@ -75,7 +76,7 @@ export function HomePage() {
   return (
     <HomePageView
       session={session}
-      githubEvents={githubEvents}
+      githubAnalyses={githubAnalyses}
       githubRepositories={githubRepositories}
     />
   )

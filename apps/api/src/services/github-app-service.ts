@@ -21,6 +21,39 @@ type GitHubRepositoryResponse = {
   }
 }
 
+type GitHubPullRequestResponse = {
+  id: number
+  number: number
+  title: string
+  body?: string | null
+  html_url: string
+  state: string
+  merged?: boolean
+  user?: {
+    login?: string
+  }
+  base?: {
+    ref?: string
+  }
+  head?: {
+    ref?: string
+  }
+}
+
+type GitHubPullRequestFileResponse = {
+  filename: string
+  status: string
+  additions: number
+  deletions: number
+  changes: number
+}
+
+type GitHubPullRequestCommitResponse = {
+  commit?: {
+    message?: string
+  }
+}
+
 function base64UrlEncode(value: string) {
   return Buffer.from(value)
     .toString('base64')
@@ -173,6 +206,44 @@ export async function downloadGitHubRepositoryArchive(input: {
   }
 
   return response
+}
+
+export async function getGitHubPullRequestContext(input: {
+  installationId: string
+  owner: string
+  repo: string
+  number: number
+}) {
+  const token = await createGitHubInstallationAccessToken(input.installationId)
+  const [pullRequest, files, commits] = await Promise.all([
+    githubRequest<GitHubPullRequestResponse>(
+      `/repos/${input.owner}/${input.repo}/pulls/${input.number}`,
+      {
+        method: 'GET',
+        token,
+      }
+    ),
+    githubRequest<GitHubPullRequestFileResponse[]>(
+      `/repos/${input.owner}/${input.repo}/pulls/${input.number}/files`,
+      {
+        method: 'GET',
+        token,
+      }
+    ),
+    githubRequest<GitHubPullRequestCommitResponse[]>(
+      `/repos/${input.owner}/${input.repo}/pulls/${input.number}/commits`,
+      {
+        method: 'GET',
+        token,
+      }
+    ),
+  ])
+
+  return {
+    pullRequest,
+    files,
+    commits,
+  }
 }
 
 export function verifyGitHubWebhookSignature(input: {

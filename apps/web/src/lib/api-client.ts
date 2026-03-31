@@ -4,14 +4,18 @@ import {
   AuthSessionResponseSchema,
   CsrfTokenResponseSchema,
   GitHubPullRequestEventsResponseSchema,
+  GitHubPullRequestAnalysesResponseSchema,
   GitHubRepositoriesResponseSchema,
   LogoutResponseSchema,
   OnboardingStatusResponseSchema,
+  SlackChannelsResponseSchema,
   type AuthSession,
   type ApiHealth,
   type GitHubPullRequestEventSummary,
+  type GitHubPullRequestAnalysis,
   type GitHubRepositorySummary,
   type OnboardingStatus,
+  type SlackChannels,
   type UserRole,
 } from '@winning/types'
 
@@ -80,6 +84,30 @@ export async function fetchRecentGitHubPullRequestEvents(): Promise<
   const parsed = GitHubPullRequestEventsResponseSchema.parse(body)
 
   return parsed.data.events
+}
+
+export async function fetchRecentGitHubPullRequestAnalyses(): Promise<
+  GitHubPullRequestAnalysis[]
+> {
+  const response = await fetch(`${apiUrl}/api/integrations/github/analyses`, {
+    cache: 'no-store',
+    credentials: 'include',
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to load GitHub pull request analyses')
+  }
+
+  const parsed = GitHubPullRequestAnalysesResponseSchema.parse(body)
+
+  return parsed.data.analyses
 }
 
 export async function fetchLiveGitHubRepositories(): Promise<
@@ -184,6 +212,70 @@ export async function updateRole(
   const parsed = OnboardingStatusResponseSchema.parse(body)
 
   return parsed.data
+}
+
+export async function fetchSlackChannels(): Promise<SlackChannels> {
+  const response = await fetch(`${apiUrl}/api/integrations/slack/channels`, {
+    cache: 'no-store',
+    credentials: 'include',
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to load Slack channels')
+  }
+
+  const parsed = SlackChannelsResponseSchema.parse(body)
+
+  return parsed.data
+}
+
+export async function updateSlackChannel(channelId: string): Promise<string> {
+  const csrfResponse = await fetch(`${apiUrl}/api/auth/csrf-token`, {
+    credentials: 'include',
+  })
+  const csrfBody = await csrfResponse.json()
+
+  if (!csrfResponse.ok) {
+    throw new Error('Unable to create CSRF token')
+  }
+
+  const csrf = CsrfTokenResponseSchema.parse(csrfBody)
+
+  const response = await fetch(`${apiUrl}/api/integrations/slack/channel`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrf.data.csrfToken,
+    },
+    body: JSON.stringify({ channelId }),
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    const error = ApiErrorEnvelopeSchema.safeParse(body)
+
+    if (error.success) {
+      throw new Error(error.data.error.message)
+    }
+
+    throw new Error('Unable to update Slack channel')
+  }
+
+  const selectedChannelId =
+    body && typeof body === 'object' && 'data' in body
+      ? (body as { data?: { selectedChannelId?: string } }).data
+          ?.selectedChannelId
+      : ''
+
+  return selectedChannelId ?? channelId
 }
 
 export function getLoginUrl(returnTo = '/') {

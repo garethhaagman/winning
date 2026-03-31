@@ -31,9 +31,9 @@
     "dev:api": "bun run --cwd apps/api dev",
     "build:web": "bun run --cwd apps/web build",
     "build:api": "bun run --cwd apps/api build",
-    "db:generate": "bun run --cwd apps/api db:generate",
-    "db:migrate": "bun run --cwd apps/api db:migrate",
-    "db:push": "bun run --cwd apps/api db:push"
+    "db:generate": "cd apps/api && bunx prisma generate",
+    "db:migrate": "cd apps/api && bunx prisma migrate dev",
+    "db:push": "cd apps/api && bunx prisma db push"
   },
   "devDependencies": {
     "husky": "^9.1.7",

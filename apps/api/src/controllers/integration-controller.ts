@@ -1,17 +1,22 @@
 import type { Request, Response } from 'express'
 
+import { UpdateSlackChannelRequestSchema, type SlackChannel } from '@winning/types'
+
 import { env } from '../lib/env'
 import { AppError, successResponse } from '../lib/http'
+import { doubleCsrfProtection } from '../lib/workos'
 import { getAuthSession } from '../services/auth-service'
 import {
   getUserGitHubRepositoryArchive,
   listLiveUserGitHubRepositories,
+  listRecentUserGitHubPullRequestAnalyses,
   listRecentUserGitHubPullRequestEvents,
   listUserGitHubRepositories,
   processGitHubPullRequestWebhook,
   processGitHubPushWebhook,
 } from '../services/github-integration-service'
 import { verifyGitHubWebhookSignature } from '../services/github-app-service'
+import { listSlackChannels, setSelectedSlackChannel } from '../services/slack-service'
 import {
   connectLinearFromCallback,
   connectGitHubFromCallback,
@@ -101,6 +106,16 @@ export async function listRecentGitHubPullRequestEventsController(
   const events = await listRecentUserGitHubPullRequestEvents(user.id)
 
   response.json(successResponse({ events }))
+}
+
+export async function listRecentGitHubPullRequestAnalysesController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const analyses = await listRecentUserGitHubPullRequestAnalyses(user.id)
+
+  response.json(successResponse({ analyses }))
 }
 
 export async function downloadGitHubRepositoryArchiveController(
@@ -208,6 +223,41 @@ export async function connectSlackController(
       returnTo,
     })
   )
+}
+
+export async function listSlackChannelsController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const channels = await listSlackChannels(user.id)
+
+  response.json(
+    successResponse({
+      channels: channels.channels.map((channel: SlackChannel) => ({
+        id: channel.id,
+        name: channel.name,
+      })),
+      selectedChannelId: channels.selectedChannelId,
+    })
+  )
+}
+
+export const updateSlackChannelMiddleware = [doubleCsrfProtection]
+
+export async function updateSlackChannelController(
+  request: Request,
+  response: Response
+) {
+  const user = await requireAuthenticatedWorkOsUser(request)
+  const body = UpdateSlackChannelRequestSchema.parse(request.body)
+
+  await setSelectedSlackChannel({
+    workosId: user.id,
+    channelId: body.channelId,
+  })
+
+  response.json(successResponse({ selectedChannelId: body.channelId }))
 }
 
 export async function connectLinearController(

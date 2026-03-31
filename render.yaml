@@ -112,6 +112,83 @@ services:
         sync: false
       - key: GITHUB_WEBHOOK_SECRET
         sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: CEREBRAS_MODEL
+        value: gpt-oss-120b
+      - key: SLACK_CLIENT_ID
+        sync: false
+      - key: SLACK_CLIENT_SECRET
+        sync: false
+      - key: SLACK_REDIRECT_URI
+        value: https://legendary-web.onrender.com/api/integrations/slack/callback
+      - key: LINEAR_CLIENT_ID
+        sync: false
+      - key: LINEAR_CLIENT_SECRET
+        sync: false
+      - key: LINEAR_REDIRECT_URI
+        value: https://legendary-web.onrender.com/api/integrations/linear/callback
+
+  - type: worker
+    name: legendary-pr-worker
+    runtime: node
+    plan: starter
+    rootDir: .
+    buildCommand: |
+      curl -fsSL https://bun.sh/install | bash
+      export PATH="$HOME/.bun/bin:$PATH"
+      HUSKY=0 bun install --frozen-lockfile
+      bun run --cwd apps/api db:generate
+      bun run build:api
+    startCommand: |
+      export PATH="$HOME/.bun/bin:$PATH"
+      bun run --cwd apps/api start:worker
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: true
+      - key: BUN_VERSION
+        value: 1.3.10
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://legendary-web.onrender.com
+      - key: API_URL
+        value: https://legendary-api.onrender.com
+      - key: CORS_ORIGIN
+        value: https://legendary-web.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: legendary-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: legendary-redis
+          property: connectionString
+      - key: WORKOS_API_KEY
+        sync: false
+      - key: WORKOS_CLIENT_ID
+        sync: false
+      - key: WORKOS_COOKIE_PASSWORD
+        sync: false
+      - key: WORKOS_REDIRECT_URI
+        value: https://legendary-web.onrender.com/api/auth/callback
+      - key: WORKOS_LOGOUT_REDIRECT_URI
+        value: https://legendary-web.onrender.com
+      - key: CSRF_SECRET
+        sync: false
+      - key: GITHUB_APP_SLUG
+        sync: false
+      - key: GITHUB_APP_ID
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
+      - key: CEREBRAS_API_KEY
+        sync: false
+      - key: CEREBRAS_MODEL
+        value: gpt-oss-120b
       - key: SLACK_CLIENT_ID
         sync: false
       - key: SLACK_CLIENT_SECRET

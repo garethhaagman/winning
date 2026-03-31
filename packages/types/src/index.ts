@@ -83,6 +83,38 @@ export const GitHubRepositoriesSchema = z.object({
   repositories: z.array(GitHubRepositorySummarySchema),
 })
 
+export const ChangeCategorySchema = z.enum(['FEATURE', 'BUG_FIX', 'OTHER'])
+
+export const GitHubPullRequestAnalysisSchema = z.object({
+  githubPullRequestId: z.string(),
+  repositoryFullName: z.string(),
+  category: ChangeCategorySchema,
+  title: z.string(),
+  summary: z.string(),
+  customerImpact: z.string(),
+  confidence: z.number(),
+  evidence: z.array(z.string()),
+  analyzedAt: z.string(),
+})
+
+export const GitHubPullRequestAnalysesSchema = z.object({
+  analyses: z.array(GitHubPullRequestAnalysisSchema),
+})
+
+export const SlackChannelSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+})
+
+export const SlackChannelsSchema = z.object({
+  channels: z.array(SlackChannelSchema),
+  selectedChannelId: z.string().nullable(),
+})
+
+export const UpdateSlackChannelRequestSchema = z.object({
+  channelId: z.string(),
+})
+
 export const AuthSessionSchema = z.object({
   authenticated: z.boolean(),
   user: AuthUserSchema.nullable(),
@@ -125,6 +157,10 @@ export const GitHubPullRequestEventsResponseSchema =
   ApiSuccessEnvelopeSchema(GitHubPullRequestEventsSchema)
 export const GitHubRepositoriesResponseSchema =
   ApiSuccessEnvelopeSchema(GitHubRepositoriesSchema)
+export const GitHubPullRequestAnalysesResponseSchema =
+  ApiSuccessEnvelopeSchema(GitHubPullRequestAnalysesSchema)
+export const SlackChannelsResponseSchema =
+  ApiSuccessEnvelopeSchema(SlackChannelsSchema)
 
 export type ApiError = z.infer<typeof ApiErrorSchema>
 export type ApiSuccessEnvelope<T> = {
@@ -149,6 +185,18 @@ export type GitHubRepositorySummary = z.infer<
   typeof GitHubRepositorySummarySchema
 >
 export type GitHubRepositories = z.infer<typeof GitHubRepositoriesSchema>
+export type ChangeCategory = z.infer<typeof ChangeCategorySchema>
+export type GitHubPullRequestAnalysis = z.infer<
+  typeof GitHubPullRequestAnalysisSchema
+>
+export type GitHubPullRequestAnalyses = z.infer<
+  typeof GitHubPullRequestAnalysesSchema
+>
+export type SlackChannel = z.infer<typeof SlackChannelSchema>
+export type SlackChannels = z.infer<typeof SlackChannelsSchema>
+export type UpdateSlackChannelRequest = z.infer<
+  typeof UpdateSlackChannelRequestSchema
+>
 export type CsrfToken = z.infer<typeof CsrfTokenSchema>
 export type Logout = z.infer<typeof LogoutSchema>
 export type ApiHealth = z.infer<typeof ApiHealthSchema>
@@ -167,4 +215,10 @@ export type GitHubPullRequestEventsResponse = z.infer<
 >
 export type GitHubRepositoriesResponse = z.infer<
   typeof GitHubRepositoriesResponseSchema
+>
+export type GitHubPullRequestAnalysesResponse = z.infer<
+  typeof GitHubPullRequestAnalysesResponseSchema
+>
+export type SlackChannelsResponse = z.infer<
+  typeof SlackChannelsResponseSchema
 >
