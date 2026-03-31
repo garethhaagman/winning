@@ -96,14 +96,21 @@ export function EngineeringDashboard({
               </p>
               <div className="mt-space-md">
                 <Button size="sm" asChild>
-                  <a href={getGitHubConnectUrl('/')}>Reconnect GitHub</a>
+                  <a href={getGitHubConnectUrl('/')}>Connect GitHub</a>
                 </Button>
               </div>
             </div>
           ) : githubRepositories.length === 0 ? (
-            <p className="text-sm text-muted">
-              No repositories were returned from GitHub for this installation.
-            </p>
+            <div>
+              <p className="text-sm text-muted">
+                No repositories were returned from GitHub for this installation.
+              </p>
+              <div className="mt-space-md">
+                <Button size="sm" asChild>
+                  <a href={getGitHubConnectUrl('/')}>Connect GitHub</a>
+                </Button>
+              </div>
+            </div>
           ) : (
             <div className="space-y-space-sm">
               {githubRepositories.map((repository) => (
@@ -114,9 +121,15 @@ export function EngineeringDashboard({
                   <p className="text-sm font-medium text-foreground">
                     {repository.fullName}
                   </p>
-                  <p className="mt-space-2xs text-xs uppercase tracking-widest text-muted">
-                    default branch {repository.defaultBranch}
-                  </p>
+                  <div className="mt-space-2xs flex items-center gap-space-xs">
+                    <span
+                      className="h-2.5 w-2.5 rounded-control bg-success"
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs uppercase tracking-widest text-muted">
+                      connected
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
