@@ -1,9 +1,7 @@
-import pino from 'pino'
-
 import { env } from './env'
+import { createLogger } from './create-logger'
 
-export const logger = pino({
-  level: env.nodeEnv === 'production' ? 'info' : 'debug',
+export const logger = createLogger(env.nodeEnv, {
   redact: {
     paths: [
       'req.headers.cookie',

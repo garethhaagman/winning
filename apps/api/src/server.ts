@@ -7,16 +7,13 @@ const app = createApp()
 app.listen(env.port, () => {
   logger.info(`API listening on http://localhost:${env.port}`)
   logger.info(
-    Object.fromEntries(
-      Object.entries(env).map(([key, value]) => [
-        key,
-        value === undefined
-          ? 'MISSING'
-          : typeof value === 'string' && value.length > 0
-            ? 'SET'
-            : String(value),
-      ])
-    ),
-    'Environment configuration status'
+    {
+      auth: env.workosApiKey && env.workosClientId ? 'SET' : 'MISSING',
+      github: env.githubAppId && env.githubAppPrivateKey ? 'SET' : 'MISSING',
+      slack: env.slackClientId && env.slackClientSecret ? 'SET' : 'MISSING',
+      linear: env.linearClientId && env.linearClientSecret ? 'SET' : 'MISSING',
+      cerebras: env.cerebrasApiKey ? 'SET' : 'MISSING',
+    },
+    'Integration environment status'
   )
 })

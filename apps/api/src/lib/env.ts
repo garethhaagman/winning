@@ -1,6 +1,7 @@
 import { config } from 'dotenv'
-import pino from 'pino'
 import { z } from 'zod'
+
+import { createLogger } from './create-logger'
 
 config({ quiet: true })
 
@@ -54,9 +55,7 @@ const EnvSchema = z.object({
   MOCK_AUTH_LAST_NAME: z.string().default('User'),
 })
 
-const envLogger = pino({
-  level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-})
+const envLogger = createLogger(process.env.NODE_ENV)
 
 function logMissingEnvironmentVariables(
   schema: typeof EnvSchema,
@@ -80,31 +79,19 @@ function logMissingEnvironmentVariables(
       }
     })
 
-  if (missing.length === 0) {
-    return
+  for (const item of missing) {
+    if (item.usesDefaultWhenMissing) {
+      envLogger.warn(`Env var ${item.key} is unset; using default value`)
+      continue
+    }
+
+    if (item.acceptsMissingWithoutDefault) {
+      envLogger.warn(`Env var ${item.key} is unset; optional outside production`)
+      continue
+    }
+
+    envLogger.warn(`Env var ${item.key} is unset; required for production`)
   }
-
-  const missingRequiredForProductionEnvironmentVariables = missing
-    .filter(
-      (item) =>
-        !item.usesDefaultWhenMissing && !item.acceptsMissingWithoutDefault
-    )
-    .map((item) => item.key)
-  const missingUsingDefaultEnvironmentVariables = missing
-    .filter((item) => item.usesDefaultWhenMissing)
-    .map((item) => item.key)
-  const missingOptionalEnvironmentVariables = missing
-    .filter((item) => item.acceptsMissingWithoutDefault)
-    .map((item) => item.key)
-
-  envLogger.warn(
-    {
-      missingRequiredForProductionEnvironmentVariables,
-      missingUsingDefaultEnvironmentVariables,
-      missingOptionalEnvironmentVariables,
-    },
-    'Environment variables are missing; some are required for production'
-  )
 }
 
 logMissingEnvironmentVariables(EnvSchema, process.env)
