@@ -38,10 +38,10 @@ Edit `apps/api/.env` with your credentials. At minimum you need WorkOS keys for 
 **2. Start infrastructure**
 
 ```sh
-docker compose up -d
+make up
 ```
 
-This brings up PostgreSQL 16, Redis 7 and MinIO on a shared Docker network with default credentials.
+This brings up PostgreSQL 16, Redis 7 and MinIO only. The frontend and API run directly on your machine via Bun.
 
 **3. Install dependencies and set up the database**
 
@@ -80,4 +80,7 @@ Legendary delivers its output to Slack. After connecting a workspace through the
 | Storybook | `bun run storybook` |
 | Build all | `bun run build` |
 | Database migration | `bun run db:migrate` |
-| Docker down | `docker compose down` |
+| Start local infra | `make up` |
+| View infra logs | `make logs` |
+| Stop local infra | `make down` |
+| Reset local database contents | `make nuke` |

@@ -42,70 +42,10 @@ services:
     networks:
       - winning
 
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    container_name: winning-api
-    depends_on:
-      - postgres
-      - redis
-      - minio
-    command: >
-      sh -lc "HUSKY=0 bun install && bun run --cwd apps/api db:generate && bun run --cwd apps/api db:push && bun run --cwd apps/api dev"
-    environment:
-      HUSKY: 0
-      NODE_ENV: development
-      PORT: 3001
-      APP_URL: http://localhost:5173
-      API_URL: http://localhost:3001
-      WORKOS_REDIRECT_URI: http://localhost:3001/api/auth/callback
-      WORKOS_LOGOUT_REDIRECT_URI: http://localhost:5173
-      DATABASE_URL: postgresql://winning:winning@postgres:5432/winning?schema=public
-      REDIS_URL: redis://redis:6379
-      MINIO_ENDPOINT: localhost
-      MINIO_PORT: 9000
-      MINIO_ACCESS_KEY: winning
-      MINIO_SECRET_KEY: winningsecret
-      MINIO_BUCKET: winning
-      MINIO_USE_SSL: false
-      CORS_ORIGIN: http://localhost:5173
-    volumes:
-      - .:/app
-      - bun-modules:/app/node_modules
-      - bun-cache:/root/.bun/install/cache
-    ports:
-      - '3001:3001'
-    networks:
-      - winning
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-    container_name: winning-web
-    depends_on:
-      - api
-    command: >
-      sh -lc "HUSKY=0 bun install && bun run --cwd apps/web dev --host 0.0.0.0 --port 5173"
-    environment:
-      HUSKY: 0
-      VITE_API_URL: http://localhost:3001
-    volumes:
-      - .:/app
-      - bun-modules:/app/node_modules
-      - bun-cache:/root/.bun/install/cache
-    ports:
-      - '5173:5173'
-    networks:
-      - winning
-
 volumes:
   postgres-data:
   redis-data:
   minio-data:
-  bun-modules:
-  bun-cache:
 
 networks:
   winning:

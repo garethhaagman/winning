@@ -16,15 +16,19 @@ This is a **Bun workspace monorepo** (Bun 1.3.10). All commands run from the pro
 | Test all | `bun run test` |
 | Lint all | `bun run lint` |
 | Storybook | `bun run storybook` |
-| Docker up (infra) | `docker compose up -d` |
-| Docker down | `docker compose down` |
+| Start local infra | `make up` |
+| Recreate local infra | `make rebuild` |
+| View infra logs | `make logs` |
+| Docker down | `make down` |
 | DB generate (Prisma) | `bun run db:generate` |
 | DB migrate | `bun run db:migrate` |
 | DB push | `bun run db:push` |
+| Reset local DB contents | `make nuke` |
 
 Run a single test file: `bun run --filter @winning/api test -- src/services/health.test.ts`
 
 The Makefile provides aliases for most of these (`make dev`, `make build`, `make test`, `make lint`, etc.).
+Local development uses Docker for infrastructure only and runs the web/API dev servers directly on your machine via Bun.
 
 ## Architecture
 
@@ -107,6 +111,11 @@ Defined as CSS custom properties in `apps/web/src/index.css`:
 
 ## Infrastructure (Docker Compose)
 
-PostgreSQL 16 (port 5432), Redis 7 (port 6379), MinIO (ports 9000/9001) — all on the `winning` network. Default credentials: user `winning`, password `winning` (MinIO: `winningsecret`).
+Docker Compose is for local infrastructure only:
+- PostgreSQL 16 on port `5432`
+- Redis 7 on port `6379`
+- MinIO on ports `9000` and `9001`
+
+Run `make up` to start infra, then `bun run dev` from the repo root to run the frontend and API locally. Default credentials: user `winning`, password `winning` (MinIO: `winningsecret`).
 
 On Render, browser-facing auth/OAuth callbacks should use the `legendary-web.onrender.com/api/...` URL because the web service rewrites `/api/*` to the API and preserves same-site cookie behavior; only server-to-server webhooks should point directly at `legendary-api.onrender.com`.

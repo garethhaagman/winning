@@ -11,8 +11,8 @@ This repository is a Bun workspace monorepo.
 
 ## Build, Test, and Development Commands
 - `bun run dev`: run `web` and `api` locally in parallel.
-- `make up`: start the Docker stack in the background.
-- `make rebuild`: rebuild Docker images and restart services.
+- `make up`: start local infrastructure services (`postgres`, `redis`, `minio`) in Docker.
+- `make rebuild`: recreate the local infrastructure containers.
 - `bun run build`: build all packages and apps.
 - `bun run test`: run the workspace test suite.
 - `bun run lint`: run custom lint scripts for tokens, imports, env access, console usage, stories, and unused imports.
@@ -44,5 +44,5 @@ This repository is a Bun workspace monorepo.
 ## Security & Configuration Tips
 - Store env files only in `apps/web` and `apps/api`.
 - Use `.env.example` in each app as the template.
-- Docker services run on the `winning` network; use `make down` to stop the full stack cleanly.
+- Docker services run on the `winning` network; use `make down` to stop the local infrastructure cleanly.
 - On Render, browser-facing auth/OAuth callbacks should use the `legendary-web.onrender.com/api/...` URL because the web service rewrites `/api/*` to the API and preserves same-site cookie behavior; only server-to-server webhooks should point directly at `legendary-api.onrender.com`.

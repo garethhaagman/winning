@@ -30,7 +30,7 @@ up:
 	docker compose up -d
 
 rebuild:
-	docker compose up --build -d
+	docker compose up -d --force-recreate
 
 down:
 	docker compose down
@@ -38,7 +38,7 @@ down:
 restart: down up
 
 logs:
-	docker compose logs -f
+	docker compose logs -f postgres redis minio
 
 tui:
 	chmod +x scripts/dev-tui.sh
