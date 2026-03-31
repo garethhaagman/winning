@@ -16,12 +16,14 @@ type HomePageViewProps = {
   session: AuthSession
   githubAnalyses: GitHubPullRequestAnalysis[]
   githubRepositories: GitHubRepositorySummary[]
+  githubNeedsReconnect: boolean
 }
 
 export function HomePageView({
   session,
   githubAnalyses,
   githubRepositories,
+  githubNeedsReconnect,
 }: HomePageViewProps) {
   const user = session.authenticated ? session.user : null
 
@@ -36,6 +38,7 @@ export function HomePageView({
           user={user}
           githubAnalyses={githubAnalyses}
           githubRepositories={githubRepositories}
+          githubNeedsReconnect={githubNeedsReconnect}
         />
       )
     }
@@ -67,7 +70,7 @@ export function HomePageView({
 }
 
 export function HomePage() {
-  const { session, githubAnalyses, githubRepositories } =
+  const { session, githubAnalyses, githubRepositories, githubNeedsReconnect } =
     useLoaderData() as Exclude<
     Awaited<ReturnType<typeof homePageLoader>>,
     Response
@@ -78,6 +81,7 @@ export function HomePage() {
       session={session}
       githubAnalyses={githubAnalyses}
       githubRepositories={githubRepositories}
+      githubNeedsReconnect={githubNeedsReconnect}
     />
   )
 }

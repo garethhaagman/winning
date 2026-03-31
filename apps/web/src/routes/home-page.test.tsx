@@ -8,6 +8,7 @@ describe('HomePage', () => {
     const { getByRole } = render(
       <HomePageView
         githubAnalyses={[]}
+        githubNeedsReconnect={false}
         githubRepositories={[]}
         session={{
           authenticated: false,

@@ -21,6 +21,26 @@ import {
 
 const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3001'
 
+export class ApiClientError extends Error {
+  code: string
+  details?: unknown
+  statusCode?: number
+
+  constructor(
+    code: string,
+    message: string,
+    options?: {
+      details?: unknown
+      statusCode?: number
+    }
+  ) {
+    super(message)
+    this.code = code
+    this.details = options?.details
+    this.statusCode = options?.statusCode
+  }
+}
+
 export async function fetchApiHealth(): Promise<ApiHealth> {
   const response = await fetch(`${apiUrl}/api/health`)
   const body = await response.json()
@@ -126,7 +146,10 @@ export async function fetchLiveGitHubRepositories(): Promise<
     const error = ApiErrorEnvelopeSchema.safeParse(body)
 
     if (error.success) {
-      throw new Error(error.data.error.message)
+      throw new ApiClientError(error.data.error.code, error.data.error.message, {
+        details: error.data.error.details,
+        statusCode: response.status,
+      })
     }
 
     throw new Error('Unable to load GitHub repositories')

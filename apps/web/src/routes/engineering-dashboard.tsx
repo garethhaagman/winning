@@ -4,12 +4,15 @@ import type {
   GitHubRepositorySummary,
 } from '@winning/types'
 
+import { Button } from '../components/ui/button'
 import { Panel } from '../components/ui/panel'
+import { getGitHubConnectUrl } from '../lib/api-client'
 
 type EngineeringDashboardProps = {
   user: AuthUser
   githubAnalyses: GitHubPullRequestAnalysis[]
   githubRepositories: GitHubRepositorySummary[]
+  githubNeedsReconnect: boolean
 }
 
 function formatTimestamp(value: string) {
@@ -25,6 +28,7 @@ export function EngineeringDashboard({
   user,
   githubAnalyses,
   githubRepositories,
+  githubNeedsReconnect,
 }: EngineeringDashboardProps) {
   return (
     <section className="flex flex-1 flex-col py-space-page-y">
@@ -84,7 +88,19 @@ export function EngineeringDashboard({
         </Panel>
 
         <Panel eyebrow="Repositories" title="Connected repositories">
-          {githubRepositories.length === 0 ? (
+          {githubNeedsReconnect ? (
+            <div>
+              <p className="text-sm text-muted">
+                Your GitHub installation is no longer valid. Reconnect GitHub to
+                refresh your repositories.
+              </p>
+              <div className="mt-space-md">
+                <Button size="sm" asChild>
+                  <a href={getGitHubConnectUrl('/')}>Reconnect GitHub</a>
+                </Button>
+              </div>
+            </div>
+          ) : githubRepositories.length === 0 ? (
             <p className="text-sm text-muted">
               No repositories were returned from GitHub for this installation.
             </p>

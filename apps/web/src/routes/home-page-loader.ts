@@ -1,8 +1,10 @@
 import {
+  ApiClientError,
   fetchAuthSession,
   fetchLiveGitHubRepositories,
   fetchRecentGitHubPullRequestAnalyses,
 } from '../lib/api-client'
+import type { GitHubRepositorySummary } from '@winning/types'
 
 export async function homePageLoader() {
   const session = await fetchAuthSession()
@@ -10,10 +12,27 @@ export async function homePageLoader() {
     session.authenticated && session.role === 'engineering' && session.integrations.github
       ? await fetchRecentGitHubPullRequestAnalyses()
       : []
-  const githubRepositories =
-    session.authenticated && session.role === 'engineering' && session.integrations.github
-      ? await fetchLiveGitHubRepositories()
-      : []
+  let githubRepositories: GitHubRepositorySummary[] = []
+  let githubNeedsReconnect = false
 
-  return { session, githubAnalyses, githubRepositories }
+  if (
+    session.authenticated &&
+    session.role === 'engineering' &&
+    session.integrations.github
+  ) {
+    try {
+      githubRepositories = await fetchLiveGitHubRepositories()
+    } catch (error) {
+      if (
+        error instanceof ApiClientError &&
+        error.code === 'github_installation_not_found'
+      ) {
+        githubNeedsReconnect = true
+      } else {
+        throw error
+      }
+    }
+  }
+
+  return { session, githubAnalyses, githubRepositories, githubNeedsReconnect }
 }
