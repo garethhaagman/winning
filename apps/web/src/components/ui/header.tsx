@@ -1,6 +1,7 @@
 import { Gear, SignOut, UserCircle } from '@phosphor-icons/react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import type { AuthUser } from '@winning/types'
 import { logout } from '../../lib/api-client'
@@ -10,6 +11,7 @@ type HeaderProps = {
 }
 
 export function Header({ user }: HeaderProps) {
+  const navigate = useNavigate()
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   async function handleSignOut() {
@@ -26,10 +28,14 @@ export function Header({ user }: HeaderProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-page/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-space-page-x">
-        <div
-          className="flex h-full items-center select-none"
+        <button
+          type="button"
+          className="flex h-full cursor-pointer items-center select-none"
           onCopy={(event) => {
             event.preventDefault()
+          }}
+          onClick={() => {
+            navigate('/')
           }}
         >
           <img
@@ -38,7 +44,7 @@ export function Header({ user }: HeaderProps) {
             draggable={false}
             className="h-12 w-auto select-none object-contain"
           />
-        </div>
+        </button>
 
         {user && (
           <DropdownMenu.Root>
