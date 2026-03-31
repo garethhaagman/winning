@@ -10,6 +10,13 @@ export function errorHandler(
   response: Response,
   _next: NextFunction
 ) {
+  if (error instanceof AppError) {
+    response
+      .status(error.statusCode)
+      .json(errorResponse(error.code, error.message, error.details))
+    return
+  }
+
   if (
     typeof error === 'object' &&
     error !== null &&
@@ -34,13 +41,6 @@ export function errorHandler(
           error.flatten()
         )
       )
-    return
-  }
-
-  if (error instanceof AppError) {
-    response
-      .status(error.statusCode)
-      .json(errorResponse(error.code, error.message, error.details))
     return
   }
 

@@ -2,6 +2,7 @@ import { createHmac, createPrivateKey, createSign } from 'node:crypto'
 
 import { env } from '../lib/env'
 import { AppError } from '../lib/http'
+import { logger } from '../lib/logger'
 
 type GitHubInstallationResponse = {
   id: number
@@ -52,6 +53,11 @@ type GitHubPullRequestCommitResponse = {
   commit?: {
     message?: string
   }
+}
+
+type GitHubErrorResponse = {
+  message?: string
+  documentation_url?: string
 }
 
 function base64UrlEncode(value: string) {
@@ -125,10 +131,53 @@ async function githubRequest<T>(
   })
 
   if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as
+      | GitHubErrorResponse
+      | null
+    const details = {
+      path,
+      upstreamStatus: response.status,
+      upstreamMessage: payload?.message ?? null,
+      upstreamDocumentationUrl: payload?.documentation_url ?? null,
+    }
+
+    logger.error(details, 'GitHub API request failed')
+
+    if (
+      response.status === 404 &&
+      path.startsWith('/app/installations/')
+    ) {
+      throw new AppError(
+        'github_installation_not_found',
+        'The connected GitHub installation was not found',
+        404,
+        details
+      )
+    }
+
+    if (response.status === 401) {
+      throw new AppError(
+        'github_app_auth_failed',
+        'GitHub App authentication failed',
+        502,
+        details
+      )
+    }
+
+    if (response.status === 403) {
+      throw new AppError(
+        'github_api_forbidden',
+        'GitHub denied the request for this installation',
+        403,
+        details
+      )
+    }
+
     throw new AppError(
       'github_api_error',
       `GitHub API request failed with status ${response.status}`,
-      502
+      502,
+      details
     )
   }
 
