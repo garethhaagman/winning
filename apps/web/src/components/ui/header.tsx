@@ -33,10 +33,10 @@ export function Header({ user }: HeaderProps) {
           }}
         >
           <img
-            src="/legendary-hero.png"
+            src="/legendary.png"
             alt="Legendary"
             draggable={false}
-            className="mt-space-md h-48 w-auto select-none object-contain"
+            className="h-12 w-auto select-none object-contain"
           />
         </div>
 
