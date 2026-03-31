@@ -1,6 +1,6 @@
 import { CaretDown, Check } from '@phosphor-icons/react'
 import { type ChangeEvent, useState } from 'react'
-import { useLoaderData } from 'react-router-dom'
+import { useLoaderData, useNavigate } from 'react-router-dom'
 
 import type { SlackChannel, UserRole } from '@winning/types'
 import { Button } from '../components/ui/button'
@@ -14,6 +14,7 @@ const integrationItems = [
 ] as const
 
 export function SettingsPage() {
+  const navigate = useNavigate()
   const { session, slack } = useLoaderData() as Exclude<
     Awaited<ReturnType<typeof settingsPageLoader>>,
     Response
@@ -64,6 +65,7 @@ export function SettingsPage() {
       await updateRole(role)
       setSavedRoleValue(role)
       setSaved(true)
+      navigate('/', { replace: true })
     } catch (err) {
       setRole(savedRoleValue)
       setError(err instanceof Error ? err.message : 'Failed to update role')
