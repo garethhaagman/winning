@@ -1,7 +1,6 @@
 import { Gear, SignOut, UserCircle } from '@phosphor-icons/react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 import type { AuthUser } from '@winning/types'
 import { logout } from '../../lib/api-client'
@@ -11,7 +10,6 @@ type HeaderProps = {
 }
 
 export function Header({ user }: HeaderProps) {
-  const navigate = useNavigate()
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   async function handleSignOut() {
@@ -28,16 +26,19 @@ export function Header({ user }: HeaderProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-page/80 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-space-page-x">
-        <a
-          href="/"
-          onClick={(e) => {
-            e.preventDefault()
-            navigate('/')
+        <div
+          className="flex h-full items-center select-none"
+          onCopy={(event) => {
+            event.preventDefault()
           }}
-          className="text-sm font-semibold tracking-tight text-foreground transition hover:text-foreground/80"
         >
-          Legendary
-        </a>
+          <img
+            src="/legendary-hero.png"
+            alt="Legendary"
+            draggable={false}
+            className="mt-space-md h-48 w-auto select-none object-contain"
+          />
+        </div>
 
         {user && (
           <DropdownMenu.Root>
@@ -68,7 +69,9 @@ export function Header({ user }: HeaderProps) {
 
                 <DropdownMenu.Item
                   className="flex cursor-pointer items-center gap-space-xs rounded-control px-space-sm py-space-xs text-sm text-secondary outline-none transition hover:bg-surfaceAlt hover:text-foreground"
-                  onSelect={() => navigate('/settings')}
+                  onSelect={() => {
+                    window.location.href = '/settings'
+                  }}
                 >
                   <Gear size={16} />
                   Settings

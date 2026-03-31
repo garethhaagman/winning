@@ -27,13 +27,13 @@ build-storybook:
 	bun run build-storybook
 
 up:
-	docker compose up -d
+	docker compose up -d --wait --remove-orphans
 
 rebuild:
-	docker compose up -d --force-recreate
+	docker compose up -d --force-recreate --wait --remove-orphans
 
 down:
-	docker compose down
+	docker compose down --remove-orphans
 
 restart: down up
 

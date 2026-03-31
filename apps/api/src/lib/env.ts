@@ -56,6 +56,12 @@ const EnvSchema = z.object({
 })
 
 const envLogger = createLogger(process.env.NODE_ENV)
+const silentlyDefaultedEnvironmentVariables = new Set([
+  'NODE_ENV',
+  'MOCK_AUTH_EMAIL',
+  'MOCK_AUTH_FIRST_NAME',
+  'MOCK_AUTH_LAST_NAME',
+])
 
 function logMissingEnvironmentVariables(
   schema: typeof EnvSchema,
@@ -80,6 +86,14 @@ function logMissingEnvironmentVariables(
     })
 
   for (const item of missing) {
+    if (silentlyDefaultedEnvironmentVariables.has(item.key)) {
+      continue
+    }
+
+    if (item.key === 'CEREBRAS_MODEL' && !rawEnv.CEREBRAS_API_KEY) {
+      continue
+    }
+
     if (item.usesDefaultWhenMissing) {
       envLogger.warn(`Env var ${item.key} is unset; using default value`)
       continue
