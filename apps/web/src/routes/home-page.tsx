@@ -2,7 +2,6 @@ import type {
   GitHubPullRequestAnalysis,
   GitHubRepositorySummary,
 } from '@winning/types'
-import { UserCircle } from '@phosphor-icons/react'
 import { useLoaderData } from 'react-router-dom'
 
 import type { AuthSession } from '@winning/types'
@@ -59,7 +58,11 @@ export function HomePageView({
 
   return (
     <section className="flex flex-1 flex-col items-center justify-center">
-      <UserCircle size={24} weight="regular" className="text-muted" />
+      <img
+        src="/legendary.png"
+        alt="Legendary"
+        className="h-16 w-16 object-contain"
+      />
       <div className="mt-space-md">
         <Button size="sm" asChild>
           <a href={getLoginUrl('/')}>Sign in</a>
