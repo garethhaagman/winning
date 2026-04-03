@@ -55,3 +55,4 @@ db-push:
 
 nuke:
 	docker compose exec postgres psql -U winning -d winning -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+	$(MAKE) db-migrate
