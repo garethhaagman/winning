@@ -9,6 +9,8 @@ import {
 import { syncGitHubInstallation } from './github-integration-service'
 import { connectIntegration } from './integration-service'
 
+const SLACK_BOT_SCOPES = ['chat:write', 'channels:read', 'groups:read']
+
 function normalizeReturnTo(returnTo?: string | null) {
   if (!returnTo || !returnTo.startsWith('/')) {
     return '/'
@@ -102,7 +104,7 @@ export function getSlackConnectUrl(input: {
 
   const params = new URLSearchParams({
     client_id: env.slackClientId,
-    scope: 'chat:write,conversations:read',
+    scope: SLACK_BOT_SCOPES.join(','),
     redirect_uri: env.slackRedirectUri,
     state,
   })
@@ -151,6 +153,12 @@ export async function connectSlackFromCallback(request: Request) {
   const stateParam =
     typeof request.query.state === 'string' ? request.query.state : ''
   const code = typeof request.query.code === 'string' ? request.query.code : ''
+  const error =
+    typeof request.query.error === 'string' ? request.query.error : ''
+
+  if (error) {
+    throw new AppError('slack_oauth_denied', error, 400)
+  }
 
   if (!stateParam || !code) {
     throw new AppError(
